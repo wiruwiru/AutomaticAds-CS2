@@ -2,13 +2,13 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Admin;
-using CounterStrikeSharp.API.Core.Attributes.Registration;
 
 using AutomaticAds.Configs;
-using AutomaticAds.Services;
-using AutomaticAds.Services.Messages;
 using AutomaticAds.Managers;
 using AutomaticAds.Models;
+using AutomaticAds.Services;
+using AutomaticAds.Services.Display;
+using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds;
@@ -23,22 +23,16 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     public override string ModuleAuthor => "luca.uy";
     public override string ModuleDescription => "Send automatic messages to the chat and play a sound alert for users to see the message.";
 
-    // Services and Managers
+    private readonly MapStateManager _mapState = new();
     private AdService? _adService;
     private WelcomeService? _welcomeService;
     private JoinLeaveService? _joinLeaveService;
-    private IIPQueryService? _ipQueryService;
-    private ScreenTextService? _screenTextService;
-    private TimerManager? _timerManager;
-    private PlayerManager? _playerManager;
+    private CenterHtmlService? _centerHtml;
+    private ScreenTextService? _screenText;
+    private MessageDisplay? _display;
+    private PlayerInfoManager? _playerInfo;
     private MessageFormatter? _messageFormatter;
-    private readonly MapStateManager _mapState = new();
-
-    // CenterHtml message tracking and configuration
-    private readonly Dictionary<int, DateTime> _centerHtmlStartTimes = new();
-    private readonly Dictionary<int, string> _activeCenterHtmlMessages = new();
-    private readonly Dictionary<int, DateTime> _lastCenterHtmlUpdateTimes = new();
-    private readonly Dictionary<int, bool> _centerHtmlIsOnDead = new();
+    private TimerManager? _timerManager;
 
     public required BaseConfig Config { get; set; }
 
@@ -49,17 +43,11 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         RegisterEventHandlers();
         RegisterCommands();
 
-        if (hotReload)
-        {
-            _mapState.OnMapStart(Server.MapName);
-        }
-
         if (!string.IsNullOrWhiteSpace(Server.MapName))
         {
+            _mapState.OnMapStart(Server.MapName);
             OnMapStart(Server.MapName);
         }
-
-        Utils.Logger.LogDebug(LogCategory, $"AutomaticAds loaded successfully");
     }
 
     public void OnConfigParsed(BaseConfig config)
@@ -67,37 +55,37 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         ConfigValidator.ValidateConfig(config);
         Config = config;
         Utils.Logger.Config = config;
-        Utils.Logger.LogDebug(LogCategory, $"Configuration parsed and validated");
     }
 
     private void InitializeServices()
     {
-        Utils.Logger.LogDebug(LogCategory, $"Initializing services...");
-        _messageFormatter = new MessageFormatter(Config, new ServerVariableProvider(Config, _mapState));
         _timerManager = new TimerManager(this);
-        _playerManager = new PlayerManager(this);
-        _ipQueryService = new IPQueryService(ModuleDirectory);
-        _screenTextService = new ScreenTextService(_timerManager, Config.ScreenDisplayTime);
-        _playerManager.SetScreenTextService(_screenTextService);
+        _messageFormatter = new MessageFormatter(Config, new ServerVariableProvider(Config, _mapState));
+        _playerInfo = new PlayerInfoManager(Config, new IPQueryService(ModuleDirectory));
+        _centerHtml = new CenterHtmlService(Config, this);
+        _screenText = new ScreenTextService(Config, this);
+        _display = new MessageDisplay(_centerHtml, _screenText);
 
-        _adService = new AdService(Config, _messageFormatter, _timerManager, _playerManager, _ipQueryService, _mapState);
-        _welcomeService = new WelcomeService(Config, _messageFormatter, _timerManager, _playerManager);
-        _joinLeaveService = new JoinLeaveService(Config, _messageFormatter, _playerManager, _ipQueryService, _timerManager);
-        Utils.Logger.LogDebug(LogCategory, $"Services initialized");
+        _adService = new AdService(Config, _messageFormatter, _timerManager, _playerInfo, _display, _mapState);
+        _welcomeService = new WelcomeService(Config, _messageFormatter, _timerManager, _playerInfo, _display);
+        _joinLeaveService = new JoinLeaveService(Config, _messageFormatter, _playerInfo, _timerManager);
+
+        _centerHtml.Enable();
+        _screenText.Enable();
     }
 
     private void RegisterEventHandlers()
     {
         RegisterListener<Listeners.OnMapStart>(_mapState.OnMapStart);
-
-        RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
         RegisterListener<Listeners.OnMapStart>(OnMapStart);
-        RegisterListener<Listeners.OnTick>(OnTick);
+        RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
+        RegisterListener<Listeners.OnTick>(_centerHtml!.OnTick);
 
         RegisterEventHandler<EventPlayerConnectFull>(OnPlayerFullConnect);
-        RegisterEventHandler<EventPlayerDisconnect>(OnPlayerDisconnect);
         RegisterEventHandler<EventPlayerDisconnect>(OnPlayerDisconnectPre, HookMode.Pre);
-        RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPost, HookMode.Post);
+        RegisterEventHandler<EventPlayerDisconnect>(OnPlayerDisconnect);
+        RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPre, HookMode.Pre);
+        RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPost);
         RegisterEventHandler<EventPlayerSpawn>(OnPlayerSpawn);
     }
 
@@ -111,25 +99,22 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     {
         AddCommand("ads_reload", "Reloads the AutomaticAds plugin configuration.", (player, commandInfo) =>
         {
-            if (player == null || commandInfo == null)
-                return;
+            if (player == null) return;
 
-            if (!HasReloadPermission(player))
+            if (!new RequiresPermissions(Utils.Constants.RootPermission).CanExecuteCommand(player))
             {
-                SendNoPermissionMessage(player);
+                _display!.Show(player, $"{_messageFormatter!.FormatPrefix()} {Localizer["NoPermissions"]}", DisplayRequest.Chat);
                 return;
             }
 
             try
             {
                 Server.ExecuteCommand($"css_plugins reload {ModuleName}");
-                string formattedPrefix = _messageFormatter!.FormatPrefix();
-                commandInfo.ReplyToCommand($"{formattedPrefix} {Localizer["Reloaded"]}");
+                commandInfo.ReplyToCommand($"{_messageFormatter!.FormatPrefix()} {Localizer["Reloaded"]}");
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                string formattedPrefix = _messageFormatter!.FormatPrefix();
-                commandInfo.ReplyToCommand($"{formattedPrefix} {Localizer["FailedToReload"]}: {ex.Message}");
+                commandInfo.ReplyToCommand($"{_messageFormatter!.FormatPrefix()} {Localizer["FailedToReload"]}: {exception.Message}");
             }
         });
     }
@@ -148,320 +133,95 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private void HandleTriggerCommand(CCSPlayerController? player, AdConfig ad)
     {
-        if (!player.IsValidPlayer())
-            return;
-
-        Utils.Logger.LogDebug(LogCategory, $"HandleTriggerCommand: player={player?.PlayerName}, commands={string.Join(",", ad.TriggerAd ?? [])}");
+        if (!player.IsValidPlayer()) return;
 
         Server.NextFrame(() =>
         {
-            try
+            string formattedMessage = _messageFormatter!.Format(ad.Message, _playerInfo!.CreateContext(player!));
+            if (string.IsNullOrWhiteSpace(formattedMessage)) return;
+
+            var request = new DisplayRequest(ad.DisplayType, ad.GetEffectivePositionX(Config.GlobalPositionX), ad.GetEffectivePositionY(Config.GlobalPositionY), ad.onDead);
+            _display!.Show(player!, formattedMessage, request);
+
+            string soundToPlay = ad.PlaySoundName ?? Config.GlobalPlaySound ?? string.Empty;
+            if (!ad.DisableSound && !string.IsNullOrWhiteSpace(soundToPlay))
             {
-                var playerInfo = Config.UseMultiLang && _playerManager!.NeedsCountryUpdate(player!.SteamID)
-                    ? _playerManager.GetOrCreatePlayerInfo(player!, _ipQueryService)
-                    : _playerManager!.GetBasicPlayerInfo(player!);
-                string formattedMessage = _messageFormatter!.Format(ad.Message, _playerManager.CreateContext(playerInfo));
-
-                if (!string.IsNullOrWhiteSpace(formattedMessage))
-                {
-                    DisplayType effectiveDisplayType = ad.DisplayType;
-                    if (ad.DisplayType == DisplayType.Screen && !player!.PawnIsAlive)
-                    {
-                        effectiveDisplayType = DisplayType.Chat;
-                    }
-
-                    if (effectiveDisplayType == DisplayType.Screen)
-                    {
-                        float positionX = ad.GetEffectivePositionX(Config.GlobalPositionX);
-                        float positionY = ad.GetEffectivePositionY(Config.GlobalPositionY);
-                        _playerManager!.SendMessageToPlayer(player!, formattedMessage, effectiveDisplayType, positionX, positionY);
-                    }
-                    else
-                    {
-                        _playerManager!.SendMessageToPlayer(player!, formattedMessage, effectiveDisplayType, null, null, ad.onDead);
-                    }
-
-                    string soundToPlay = ad.PlaySoundName ?? Config.GlobalPlaySound ?? string.Empty;
-                    if (!ad.DisableSound && !string.IsNullOrWhiteSpace(soundToPlay))
-                    {
-                        _playerManager.PlaySoundToPlayer(player!, soundToPlay);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Utils.Logger.LogError(LogCategory, $"Error in HandleTriggerCommand: {ex.Message}");
+                _display.PlaySound(player!, soundToPlay);
             }
         });
     }
 
-    private bool HasReloadPermission(CCSPlayerController player)
-    {
-        var permissionValidator = new RequiresPermissions(Utils.Constants.RootPermission);
-        return permissionValidator.CanExecuteCommand(player);
-    }
-
-    private void SendNoPermissionMessage(CCSPlayerController player)
-    {
-        string formattedPrefix = _messageFormatter!.FormatPrefix();
-        _playerManager!.SendMessageToPlayer(player, $"{formattedPrefix} {Localizer["NoPermissions"]}");
-    }
-
-    private void OnMapStart(string mapName)
-    {
-        Utils.Logger.LogDebug(LogCategory, $"OnMapStart: {mapName}");
-        _adService?.StartAdvertising();
-    }
+    private void OnMapStart(string mapName) => _adService?.StartAdvertising();
 
     private void OnMapEnd()
     {
-        Utils.Logger.LogDebug(LogCategory, $"OnMapEnd: clearing state");
-        _centerHtmlStartTimes.Clear();
-        _activeCenterHtmlMessages.Clear();
-        _lastCenterHtmlUpdateTimes.Clear();
-        _centerHtmlIsOnDead.Clear();
-        _playerManager?.ClearAllCache();
+        _centerHtml?.OnMapEnd();
+        _playerInfo?.ForgetAll();
+        _screenText?.RemoveAll();
     }
 
-    private void OnTick()
+    private HookResult OnPlayerFullConnect(EventPlayerConnectFull @event, GameEventInfo info)
     {
-        if (_activeCenterHtmlMessages.Count == 0)
-            return;
-
-        var currentTime = DateTime.Now;
-        var playersToRemove = new List<int>();
-
-        foreach (var player in Utilities.GetPlayers())
-        {
-            if (!player.IsValid || player.IsBot || !player.UserId.HasValue)
-            {
-                continue;
-            }
-
-            int playerId = player.UserId.Value;
-
-            if (_activeCenterHtmlMessages.TryGetValue(playerId, out var message) &&
-                _centerHtmlStartTimes.TryGetValue(playerId, out var startTime))
-            {
-                var elapsedTime = (currentTime - startTime).TotalSeconds;
-
-                if (elapsedTime >= Config.centerHtmlDisplayTime)
-                {
-                    playersToRemove.Add(playerId);
-                    continue;
-                }
-
-                if (!_lastCenterHtmlUpdateTimes.TryGetValue(playerId, out var lastUpdate) ||
-                    (currentTime - lastUpdate).TotalMilliseconds >= 40)
-                {
-                    player.PrintToCenterHtml(message);
-                    _lastCenterHtmlUpdateTimes[playerId] = currentTime;
-                }
-            }
-        }
-
-        foreach (int playerId in playersToRemove)
-        {
-            _activeCenterHtmlMessages.Remove(playerId);
-            _centerHtmlStartTimes.Remove(playerId);
-            _lastCenterHtmlUpdateTimes.Remove(playerId);
-            _centerHtmlIsOnDead.Remove(playerId);
-        }
-    }
-
-    public void StartCenterHtmlMessage(CCSPlayerController player, string message, bool isOnDead = false)
-    {
-        if (!player.IsValid || !player.UserId.HasValue)
-            return;
-
-        int playerId = player.UserId.Value;
-        var currentTime = DateTime.Now;
-
-        _activeCenterHtmlMessages[playerId] = message;
-        _centerHtmlStartTimes[playerId] = currentTime;
-        _lastCenterHtmlUpdateTimes[playerId] = currentTime;
-        _centerHtmlIsOnDead[playerId] = isOnDead;
-
-        player.PrintToCenterHtml(message);
-    }
-
-    public void StopCenterHtmlMessage(CCSPlayerController player)
-    {
-        if (!player.IsValid || !player.UserId.HasValue)
-            return;
-
-        int playerId = player.UserId.Value;
-
-        _activeCenterHtmlMessages.Remove(playerId);
-        _centerHtmlStartTimes.Remove(playerId);
-        _lastCenterHtmlUpdateTimes.Remove(playerId);
-        _centerHtmlIsOnDead.Remove(playerId);
-    }
-
-    [GameEventHandler]
-    public HookResult OnPlayerFullConnect(EventPlayerConnectFull @event, GameEventInfo info)
-    {
-        if (@event.Userid?.IsValidPlayer() != true)
-            return HookResult.Continue;
-
         var player = @event.Userid;
-        Utils.Logger.LogDebug(LogCategory, $"OnPlayerFullConnect: {player.PlayerName} (SteamID: {player.SteamID})");
+        if (!player.IsValidPlayer()) return HookResult.Continue;
 
-        if (Config.EnableJoinLeaveMessages || Config.UseMultiLang)
+        _playerInfo!.GetInfo(player!);
+        Server.NextFrame(() =>
         {
-            HandlePlayerConnectWithCountryInfo(player);
-        }
-        else
-        {
-            HandlePlayerConnectBasic(player);
-        }
+            if (!player.IsValidPlayer()) return;
 
+            if (Config.EnableJoinLeaveMessages) _joinLeaveService?.HandlePlayerJoin(player!);
+            _welcomeService?.SendWelcomeMessage(player!);
+        });
         return HookResult.Continue;
     }
 
-    private void HandlePlayerConnectWithCountryInfo(CCSPlayerController player)
-    {
-        try
-        {
-            var playerInfo = _playerManager!.GetOrCreatePlayerInfo(player, _ipQueryService);
-            Utils.Logger.LogDebug(LogCategory, $"HandlePlayerConnectWithCountryInfo: {player.PlayerName}, country={playerInfo.CountryCode}");
-            Server.NextFrame(() =>
-            {
-                try
-                {
-                    if (player.IsValidPlayer())
-                    {
-                        if (Config.EnableJoinLeaveMessages)
-                        {
-                            _joinLeaveService?.HandlePlayerJoin(player);
-                        }
-
-                        _welcomeService?.SendWelcomeMessage(player);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectWithCountryInfo NextFrame: {ex.Message}");
-                }
-            });
-        }
-        catch (Exception ex)
-        {
-            Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectWithCountryInfo: {ex.Message}");
-            HandlePlayerConnectBasic(player);
-        }
-    }
-
-    private void HandlePlayerConnectBasic(CCSPlayerController player)
-    {
-        try
-        {
-            _playerManager!.GetBasicPlayerInfo(player);
-
-            Server.NextFrame(() =>
-            {
-                try
-                {
-                    if (player.IsValidPlayer())
-                    {
-                        _welcomeService?.SendWelcomeMessage(player);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectBasic NextFrame: {ex.Message}");
-                }
-            });
-        }
-        catch (Exception ex)
-        {
-            Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectBasic: {ex.Message}");
-        }
-    }
-
-    [GameEventHandler]
     private HookResult OnPlayerDisconnectPre(EventPlayerDisconnect @event, GameEventInfo info)
     {
-        if (!Config.EnableJoinLeaveMessages || @event == null)
-            return HookResult.Continue;
-
-        info.DontBroadcast = true;
+        if (Config.EnableJoinLeaveMessages) info.DontBroadcast = true;
         return HookResult.Continue;
     }
 
-    [GameEventHandler]
     private HookResult OnPlayerDisconnect(EventPlayerDisconnect @event, GameEventInfo info)
     {
         var player = @event.Userid;
-        if (!player.IsValidPlayer())
-            return HookResult.Continue;
+        if (!player.IsValidPlayer()) return HookResult.Continue;
 
-        Utils.Logger.LogDebug(LogCategory, $"OnPlayerDisconnect: {player?.PlayerName}");
-
-        StopCenterHtmlMessage(player!);
-
-        _playerManager?.ClearPlayerCache(player!);
+        _centerHtml?.Stop(player!);
         _joinLeaveService?.HandlePlayerLeave(player!);
+        _playerInfo?.Forget(player!);
         _welcomeService?.OnPlayerDisconnect(player!);
         _joinLeaveService?.OnPlayerDisconnect(player!);
-        _screenTextService?.OnPlayerDisconnect(player!);
-
+        _screenText?.OnPlayerDisconnect(player!);
         return HookResult.Continue;
     }
 
-    [GameEventHandler(HookMode.Pre)]
-    public HookResult OnPlayerDeath(EventPlayerDeath gameEvent, GameEventInfo info)
-    {
-        var player = gameEvent.Userid;
-        if (!player.IsValidPlayer())
-            return HookResult.Continue;
-
-        _adService?.SendOnDeadAds(player);
-        return HookResult.Continue;
-    }
-
-    [GameEventHandler(HookMode.Post)]
-    public HookResult OnPlayerDeathPost(EventPlayerDeath gameEvent, GameEventInfo info)
-    {
-        var player = gameEvent.Userid;
-        if (!player.IsValidPlayer())
-            return HookResult.Continue;
-
-        _screenTextService?.HideTextFromScreen(player!);
-        return HookResult.Continue;
-    }
-
-    [GameEventHandler]
-    public HookResult OnPlayerSpawn(EventPlayerSpawn @event, GameEventInfo info)
+    private HookResult OnPlayerDeathPre(EventPlayerDeath @event, GameEventInfo info)
     {
         var player = @event.Userid;
-        if (!player.IsValidPlayer())
-            return HookResult.Continue;
+        if (player.IsValidPlayer()) _adService?.SendOnDeadAds(player);
+        return HookResult.Continue;
+    }
 
-        if (player!.UserId.HasValue)
-        {
-            int playerId = player.UserId.Value;
-            if (_centerHtmlIsOnDead.TryGetValue(playerId, out bool isOnDead) && isOnDead)
-            {
-                StopCenterHtmlMessage(player);
-            }
-        }
+    private HookResult OnPlayerDeathPost(EventPlayerDeath @event, GameEventInfo info)
+    {
+        var player = @event.Userid;
+        if (player.IsValidPlayer()) _screenText?.Hide(player!);
+        return HookResult.Continue;
+    }
 
+    private HookResult OnPlayerSpawn(EventPlayerSpawn @event, GameEventInfo info)
+    {
+        var player = @event.Userid;
+        if (player.IsValidPlayer()) _centerHtml?.OnPlayerSpawn(player!);
         return HookResult.Continue;
     }
 
     public override void Unload(bool hotReload)
     {
-        Utils.Logger.LogDebug(LogCategory, $"Unloading AutomaticAds, hotReload={hotReload}");
         _timerManager?.KillAllTimers();
-        _screenTextService?.ClearAllPlayerTexts();
-        _playerManager?.ClearAllCache();
-
-        _centerHtmlStartTimes.Clear();
-        _activeCenterHtmlMessages.Clear();
-        _lastCenterHtmlUpdateTimes.Clear();
-        _centerHtmlIsOnDead.Clear();
-
-        RemoveListener<Listeners.OnTick>(OnTick);
+        _centerHtml?.Disable();
+        _screenText?.Disable();
+        _playerInfo?.ForgetAll();
     }
 }

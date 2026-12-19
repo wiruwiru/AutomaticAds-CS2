@@ -45,7 +45,12 @@ public abstract class FeatureService
 
     protected Timer AddTimer(float seconds, Action callback, TimerFlags flags = TimerFlags.STOP_ON_MAPCHANGE)
     {
-        var timer = _plugin.AddTimer(seconds, () => RunGuarded(callback), flags);
+        Timer? timer = null;
+        timer = _plugin.AddTimer(seconds, () =>
+        {
+            if (!flags.HasFlag(TimerFlags.REPEAT)) _timers.Remove(timer!);
+            RunGuarded(callback);
+        }, flags);
         _timers.Add(timer);
         return timer;
     }
@@ -70,7 +75,7 @@ public abstract class FeatureService
         Disable();
     }
 
-    private void KillTimers()
+    protected void KillTimers()
     {
         foreach (var timer in _timers)
         {

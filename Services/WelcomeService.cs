@@ -2,6 +2,8 @@ using CounterStrikeSharp.API.Core;
 
 using AutomaticAds.Configs;
 using AutomaticAds.Managers;
+using AutomaticAds.Models;
+using AutomaticAds.Services.Display;
 using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
 
@@ -14,15 +16,17 @@ public class WelcomeService
     private readonly BaseConfig _config;
     private readonly MessageFormatter _messageFormatter;
     private readonly TimerManager _timerManager;
-    private readonly PlayerManager _playerManager;
+    private readonly PlayerInfoManager _playerInfo;
+    private readonly MessageDisplay _display;
     private readonly HashSet<ulong> _processedPlayers = new();
 
-    public WelcomeService(BaseConfig config, MessageFormatter messageFormatter, TimerManager timerManager, PlayerManager playerManager)
+    public WelcomeService(BaseConfig config, MessageFormatter messageFormatter, TimerManager timerManager, PlayerInfoManager playerInfo, MessageDisplay display)
     {
         _config = config;
         _messageFormatter = messageFormatter;
         _timerManager = timerManager;
-        _playerManager = playerManager;
+        _playerInfo = playerInfo;
+        _display = display;
     }
 
     public void SendWelcomeMessage(CCSPlayerController player)
@@ -82,22 +86,15 @@ public class WelcomeService
     {
         try
         {
-            var playerInfo = _playerManager.GetBasicPlayerInfo(player);
-            if (!_config.UseMultiLang)
-            {
-                playerInfo.CountryCode = Utils.Constants.ErrorMessages.Unknown;
-                playerInfo.CountryName = Utils.Constants.ErrorMessages.Unknown;
-            }
-
-            string welcomeMessage = _messageFormatter.Format(welcome.WelcomeMessage, _playerManager.CreateContext(playerInfo));
+            string welcomeMessage = _messageFormatter.Format(welcome.WelcomeMessage, _playerInfo.CreateContext(player));
 
             if (!string.IsNullOrWhiteSpace(welcomeMessage))
             {
-                _playerManager.SendMessageToPlayer(player, welcomeMessage);
+                _display.Show(player, welcomeMessage, DisplayRequest.Chat);
 
                 if (!welcome.DisableSound && !string.IsNullOrWhiteSpace(_config.GlobalPlaySound))
                 {
-                    _playerManager.PlaySoundToPlayer(player, _config.GlobalPlaySound);
+                    _display.PlaySound(player, _config.GlobalPlaySound);
                 }
             }
         }

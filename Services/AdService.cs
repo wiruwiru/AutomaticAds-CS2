@@ -6,6 +6,7 @@ using CounterStrikeSharp.API.Modules.Timers;
 using AutomaticAds.Configs;
 using AutomaticAds.Managers;
 using AutomaticAds.Models;
+using AutomaticAds.Services.Display;
 using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
 
@@ -107,19 +108,19 @@ public class AdService
 
     private readonly BaseConfig _config;
     private readonly MessageFormatter _messageFormatter;
-    private readonly PlayerManager _playerManager;
-    private readonly IIPQueryService _ipQueryService;
+    private readonly PlayerInfoManager _playerInfo;
+    private readonly MessageDisplay _display;
     private readonly AdScheduler _adScheduler;
     private readonly Dictionary<AdConfig, DateTime> _lastAdTimes = new();
     private readonly MapStateManager _mapState;
 
     public AdService(BaseConfig config, MessageFormatter messageFormatter, TimerManager timerManager,
-                    PlayerManager playerManager, IIPQueryService ipQueryService, MapStateManager mapState)
+                    PlayerInfoManager playerInfo, MessageDisplay display, MapStateManager mapState)
     {
         _config = config;
         _messageFormatter = messageFormatter;
-        _playerManager = playerManager;
-        _ipQueryService = ipQueryService;
+        _playerInfo = playerInfo;
+        _display = display;
         _adScheduler = new AdScheduler(timerManager);
         _mapState = mapState;
 
@@ -201,7 +202,7 @@ public class AdService
 
     private List<CCSPlayerController> GetTargetPlayersForAdType(AdType adType, AdConfig ad)
     {
-        var validPlayers = _playerManager.GetValidPlayers().ToList();
+        var validPlayers = Utilities.GetPlayers().GetValidPlayers();
 
         return adType switch
         {
@@ -412,37 +413,16 @@ public class AdService
             {
                 try
                 {
-                    var playerInfo = _config.UseMultiLang && _playerManager.NeedsCountryUpdate(player.SteamID)
-                        ? _playerManager.GetOrCreatePlayerInfo(player, _ipQueryService)
-                        : _playerManager.GetBasicPlayerInfo(player);
-                    string formattedMessage = _messageFormatter.Format(ad.Message, _playerManager.CreateContext(playerInfo));
+                    string formattedMessage = _messageFormatter.Format(ad.Message, _playerInfo.CreateContext(player));
+                    if (string.IsNullOrWhiteSpace(formattedMessage)) return;
 
-                    if (string.IsNullOrWhiteSpace(formattedMessage))
-                    {
-                        return;
-                    }
-
-                    DisplayType effectiveDisplayType = ad.DisplayType;
-                    if (ad.DisplayType == DisplayType.Screen && !player.PawnIsAlive)
-                    {
-                        effectiveDisplayType = DisplayType.Chat;
-                    }
-
-                    if (effectiveDisplayType == DisplayType.Screen)
-                    {
-                        float positionX = ad.GetEffectivePositionX(_config.GlobalPositionX);
-                        float positionY = ad.GetEffectivePositionY(_config.GlobalPositionY);
-                        _playerManager.SendMessageToPlayer(player, formattedMessage, effectiveDisplayType, positionX, positionY);
-                    }
-                    else
-                    {
-                        _playerManager.SendMessageToPlayer(player, formattedMessage, effectiveDisplayType, null, null, ad.onDead);
-                    }
+                    var request = new DisplayRequest(ad.DisplayType, ad.GetEffectivePositionX(_config.GlobalPositionX), ad.GetEffectivePositionY(_config.GlobalPositionY), ad.onDead);
+                    _display.Show(player, formattedMessage, request);
 
                     string soundToPlay = ad.PlaySoundName ?? _config.GlobalPlaySound ?? string.Empty;
                     if (!ad.DisableSound && !string.IsNullOrWhiteSpace(soundToPlay))
                     {
-                        _playerManager.PlaySoundToPlayer(player, soundToPlay);
+                        _display.PlaySound(player, soundToPlay);
                     }
                 }
                 catch (Exception ex)

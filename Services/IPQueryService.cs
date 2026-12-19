@@ -6,13 +6,7 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
 
-public interface IIPQueryService
-{
-    string GetCountryCode(string ipAddress);
-    string GetCountryName(string ipAddress);
-}
-
-public class IPQueryService : IIPQueryService
+public class IPQueryService
 {
     private const string LogCategory = "GeoIp";
 

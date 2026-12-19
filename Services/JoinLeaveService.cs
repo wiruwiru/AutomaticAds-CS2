@@ -15,18 +15,16 @@ public class JoinLeaveService
 
     private readonly BaseConfig _config;
     private readonly MessageFormatter _messageFormatter;
-    private readonly PlayerManager _playerManager;
-    private readonly IIPQueryService _ipQueryService;
+    private readonly PlayerInfoManager _playerInfo;
     private readonly HashSet<ulong> _processedJoins = new();
     private readonly HashSet<ulong> _processedLeaves = new();
     private readonly TimerManager _timerManager;
 
-    public JoinLeaveService(BaseConfig config, MessageFormatter messageFormatter, PlayerManager playerManager, IIPQueryService ipQueryService, TimerManager timerManager)
+    public JoinLeaveService(BaseConfig config, MessageFormatter messageFormatter, PlayerInfoManager playerInfo, TimerManager timerManager)
     {
         _config = config;
         _messageFormatter = messageFormatter;
-        _playerManager = playerManager;
-        _ipQueryService = ipQueryService;
+        _playerInfo = playerInfo;
         _timerManager = timerManager;
     }
 
@@ -71,18 +69,7 @@ public class JoinLeaveService
 
         try
         {
-            PlayerInfo joiningPlayerInfo;
-
-            if (_config.UseMultiLang)
-            {
-                joiningPlayerInfo = _playerManager.GetOrCreatePlayerInfo(player, _ipQueryService);
-            }
-            else
-            {
-                joiningPlayerInfo = _playerManager.GetBasicPlayerInfo(player);
-                joiningPlayerInfo.CountryCode = Utils.Constants.ErrorMessages.Unknown;
-                joiningPlayerInfo.CountryName = Utils.Constants.ErrorMessages.Unknown;
-            }
+            PlayerInfo joiningPlayerInfo = _playerInfo.GetInfo(player);
 
             Logger.LogDebug(LogCategory, $"HandlePlayerJoin: Player {playerName} country={joiningPlayerInfo.CountryCode}");
 
@@ -92,13 +79,13 @@ public class JoinLeaveService
                 {
                     if (player.IsValidPlayer())
                     {
-                        var validPlayers = _playerManager.GetValidPlayers();
+                        var validPlayers = Utilities.GetPlayers().GetValidPlayers();
 
                         foreach (var targetPlayer in validPlayers)
                         {
                             try
                             {
-                                var targetLanguage = _playerManager.CreateContext(_playerManager.GetBasicPlayerInfo(targetPlayer)).LanguageCode;
+                                var targetLanguage = _playerInfo.FindLanguage(targetPlayer);
                                 string joinMessage = _messageFormatter.Format(joinConfig.JoinMessage, new MessageContext(joiningPlayerInfo, targetLanguage));
                                 if (!string.IsNullOrWhiteSpace(joinMessage))
                                 {
@@ -170,29 +157,18 @@ public class JoinLeaveService
 
         try
         {
-            PlayerInfo leavingPlayerInfo;
-
-            if (_config.UseMultiLang)
-            {
-                leavingPlayerInfo = _playerManager.GetOrCreatePlayerInfo(player, _ipQueryService);
-            }
-            else
-            {
-                leavingPlayerInfo = _playerManager.GetBasicPlayerInfo(player);
-                leavingPlayerInfo.CountryCode = Utils.Constants.ErrorMessages.Unknown;
-                leavingPlayerInfo.CountryName = Utils.Constants.ErrorMessages.Unknown;
-            }
+            PlayerInfo leavingPlayerInfo = _playerInfo.GetInfo(player);
 
             Server.NextFrame(() =>
             {
                 try
                 {
-                    var validPlayers = _playerManager.GetValidPlayers().Where(p => p.SteamID != steamId).ToList();
+                    var validPlayers = Utilities.GetPlayers().GetValidPlayers().Where(p => p.SteamID != steamId).ToList();
                     foreach (var targetPlayer in validPlayers)
                     {
                         try
                         {
-                            var targetLanguage = _playerManager.CreateContext(_playerManager.GetBasicPlayerInfo(targetPlayer)).LanguageCode;
+                            var targetLanguage = _playerInfo.FindLanguage(targetPlayer);
                             string leaveMessage = _messageFormatter.Format(leaveConfig.LeaveMessage, new MessageContext(leavingPlayerInfo, targetLanguage));
                             if (!string.IsNullOrWhiteSpace(leaveMessage))
                             {
