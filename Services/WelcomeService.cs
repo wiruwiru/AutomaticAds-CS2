@@ -2,6 +2,7 @@ using CounterStrikeSharp.API.Core;
 
 using AutomaticAds.Configs;
 using AutomaticAds.Managers;
+using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
@@ -81,32 +82,14 @@ public class WelcomeService
     {
         try
         {
-            string formattedPrefix = _messageFormatter.FormatMessage(_config.ChatPrefix);
-            string welcomeMessage;
-
-            if (_config.UseMultiLang)
+            var playerInfo = _playerManager.GetBasicPlayerInfo(player);
+            if (!_config.UseMultiLang)
             {
-                Models.PlayerInfo playerInfo;
-
-                if (_playerManager.NeedsCountryUpdate(player.SteamID))
-                {
-                    playerInfo = _playerManager.GetBasicPlayerInfo(player);
-                }
-                else
-                {
-                    playerInfo = _playerManager.GetBasicPlayerInfo(player);
-                }
-
-                welcomeMessage = _messageFormatter.FormatWelcomeMessage(welcome, playerInfo, formattedPrefix);
+                playerInfo.CountryCode = Utils.Constants.ErrorMessages.Unknown;
+                playerInfo.CountryName = Utils.Constants.ErrorMessages.Unknown;
             }
-            else
-            {
-                var basicPlayerInfo = _playerManager.GetBasicPlayerInfo(player);
-                basicPlayerInfo.CountryCode = Utils.Constants.ErrorMessages.Unknown;
-                basicPlayerInfo.CountryName = Utils.Constants.ErrorMessages.Unknown;
 
-                welcomeMessage = _messageFormatter.FormatWelcomeMessage(welcome, basicPlayerInfo, formattedPrefix);
-            }
+            string welcomeMessage = _messageFormatter.Format(welcome.WelcomeMessage, _playerManager.CreateContext(playerInfo));
 
             if (!string.IsNullOrWhiteSpace(welcomeMessage))
             {

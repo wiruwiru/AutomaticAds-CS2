@@ -210,6 +210,14 @@ public class PlayerManager
         }
     }
 
+    public MessageContext CreateContext(PlayerInfo playerInfo)
+    {
+        string defaultLanguage = _plugin?.Config?.DefaultLanguage ?? "en";
+        bool useMultiLang = _plugin?.Config?.UseMultiLang == true;
+        string language = useMultiLang ? LanguageResolver.Resolve(playerInfo.CountryCode, defaultLanguage) : defaultLanguage;
+        return new MessageContext(playerInfo, language);
+    }
+
     public PlayerInfo CreatePlayerInfo(CCSPlayerController player)
     {
         return new PlayerInfo

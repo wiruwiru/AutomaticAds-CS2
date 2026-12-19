@@ -4,6 +4,7 @@ using CounterStrikeSharp.API.Core;
 using AutomaticAds.Configs;
 using AutomaticAds.Managers;
 using AutomaticAds.Models;
+using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
@@ -70,7 +71,6 @@ public class JoinLeaveService
 
         try
         {
-            string formattedPrefix = _messageFormatter.FormatMessage(_config.ChatPrefix);
             PlayerInfo joiningPlayerInfo;
 
             if (_config.UseMultiLang)
@@ -98,41 +98,11 @@ public class JoinLeaveService
                         {
                             try
                             {
-                                string joinMessage;
-
-                                if (_config.UseMultiLang)
+                                var targetLanguage = _playerManager.CreateContext(_playerManager.GetBasicPlayerInfo(targetPlayer)).LanguageCode;
+                                string joinMessage = _messageFormatter.Format(joinConfig.JoinMessage, new MessageContext(joiningPlayerInfo, targetLanguage));
+                                if (!string.IsNullOrWhiteSpace(joinMessage))
                                 {
-                                    var targetPlayerInfo = _playerManager.GetBasicPlayerInfo(targetPlayer);
-
-                                    var messagePlayerInfo = new Models.PlayerInfo
-                                    {
-                                        Name = joiningPlayerInfo.Name,
-                                        SteamId = joiningPlayerInfo.SteamId,
-                                        IpAddress = joiningPlayerInfo.IpAddress,
-                                        CountryCode = joiningPlayerInfo.CountryCode,
-                                        CountryName = joiningPlayerInfo.CountryName
-                                    };
-
-                                    string targetLanguage = _messageFormatter.GetLanguageFromCountryCode(targetPlayerInfo.CountryCode);
-                                    string message = joinConfig.JoinMessage.Resolve(targetLanguage);
-                                    if (string.IsNullOrWhiteSpace(message))
-                                    {
-                                        message = joinConfig.JoinMessage.Resolve("en");
-                                    }
-
-                                    if (!string.IsNullOrWhiteSpace(message))
-                                    {
-                                        joinMessage = _messageFormatter.FormatMessageWithPlayerInfo(message, messagePlayerInfo, formattedPrefix);
-                                        targetPlayer.PrintToChat(joinMessage);
-                                    }
-                                }
-                                else
-                                {
-                                    joinMessage = _messageFormatter.FormatJoinLeaveMessage(joinConfig, joiningPlayerInfo, formattedPrefix, true);
-                                    if (!string.IsNullOrWhiteSpace(joinMessage))
-                                    {
-                                        targetPlayer.PrintToChat(joinMessage);
-                                    }
+                                    targetPlayer.PrintToChat(joinMessage);
                                 }
                             }
                             catch (Exception ex)
@@ -200,7 +170,6 @@ public class JoinLeaveService
 
         try
         {
-            string formattedPrefix = _messageFormatter.FormatMessage(_config.ChatPrefix);
             PlayerInfo leavingPlayerInfo;
 
             if (_config.UseMultiLang)
@@ -223,31 +192,11 @@ public class JoinLeaveService
                     {
                         try
                         {
-                            string leaveMessage;
-
-                            if (_config.UseMultiLang)
+                            var targetLanguage = _playerManager.CreateContext(_playerManager.GetBasicPlayerInfo(targetPlayer)).LanguageCode;
+                            string leaveMessage = _messageFormatter.Format(leaveConfig.LeaveMessage, new MessageContext(leavingPlayerInfo, targetLanguage));
+                            if (!string.IsNullOrWhiteSpace(leaveMessage))
                             {
-                                var targetPlayerInfo = _playerManager.GetBasicPlayerInfo(targetPlayer);
-                                string targetLanguage = _messageFormatter.GetLanguageFromCountryCode(targetPlayerInfo.CountryCode);
-                                string message = leaveConfig.LeaveMessage.Resolve(targetLanguage);
-                                if (string.IsNullOrWhiteSpace(message))
-                                {
-                                    message = leaveConfig.LeaveMessage.Resolve("en");
-                                }
-
-                                if (!string.IsNullOrWhiteSpace(message))
-                                {
-                                    leaveMessage = _messageFormatter.FormatMessageWithPlayerInfo(message, leavingPlayerInfo, formattedPrefix);
-                                    targetPlayer.PrintToChat(leaveMessage);
-                                }
-                            }
-                            else
-                            {
-                                leaveMessage = _messageFormatter.FormatJoinLeaveMessage(leaveConfig, leavingPlayerInfo, formattedPrefix, false);
-                                if (!string.IsNullOrWhiteSpace(leaveMessage))
-                                {
-                                    targetPlayer.PrintToChat(leaveMessage);
-                                }
+                                targetPlayer.PrintToChat(leaveMessage);
                             }
                         }
                         catch (Exception ex)

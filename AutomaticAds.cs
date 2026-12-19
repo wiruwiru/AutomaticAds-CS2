@@ -6,6 +6,7 @@ using CounterStrikeSharp.API.Core.Attributes.Registration;
 
 using AutomaticAds.Configs;
 using AutomaticAds.Services;
+using AutomaticAds.Services.Messages;
 using AutomaticAds.Managers;
 using AutomaticAds.Models;
 using AutomaticAds.Utils;
@@ -31,10 +32,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     private TimerManager? _timerManager;
     private PlayerManager? _playerManager;
     private MessageFormatter? _messageFormatter;
-
-    // Game state
-    private string _currentMap = string.Empty;
-    private CCSGameRules? _gameRulesProxy;
+    private readonly MapStateManager _mapState = new();
 
     // CenterHtml message tracking and configuration
     private readonly Dictionary<int, DateTime> _centerHtmlStartTimes = new();
@@ -53,9 +51,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
         if (hotReload)
         {
-            _currentMap = Server.MapName;
-            _adService?.SetCurrentMap(_currentMap);
-            _messageFormatter?.SetCurrentMap(_currentMap);
+            _mapState.OnMapStart(Server.MapName);
         }
 
         if (!string.IsNullOrWhiteSpace(Server.MapName))
@@ -77,14 +73,14 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     private void InitializeServices()
     {
         Utils.Logger.LogDebug(LogCategory, $"Initializing services...");
-        _messageFormatter = new MessageFormatter(Config);
+        _messageFormatter = new MessageFormatter(Config, new ServerVariableProvider(Config, _mapState));
         _timerManager = new TimerManager(this);
         _playerManager = new PlayerManager(this);
         _ipQueryService = new IPQueryService(ModuleDirectory);
         _screenTextService = new ScreenTextService(_timerManager, Config.ScreenDisplayTime);
         _playerManager.SetScreenTextService(_screenTextService);
 
-        _adService = new AdService(Config, _messageFormatter, _timerManager, _playerManager, _ipQueryService);
+        _adService = new AdService(Config, _messageFormatter, _timerManager, _playerManager, _ipQueryService, _mapState);
         _welcomeService = new WelcomeService(Config, _messageFormatter, _timerManager, _playerManager);
         _joinLeaveService = new JoinLeaveService(Config, _messageFormatter, _playerManager, _ipQueryService, _timerManager);
         Utils.Logger.LogDebug(LogCategory, $"Services initialized");
@@ -92,19 +88,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private void RegisterEventHandlers()
     {
-        RegisterListener<Listeners.OnMapStart>(mapName =>
-        {
-            _currentMap = mapName;
-            _adService?.SetCurrentMap(mapName);
-            _messageFormatter?.SetCurrentMap(mapName);
-
-            Server.NextFrame(() =>
-            {
-                _gameRulesProxy = Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules")
-                    .FirstOrDefault()?.GameRules;
-                _adService?.SetGameRules(_gameRulesProxy);
-            });
-        });
+        RegisterListener<Listeners.OnMapStart>(_mapState.OnMapStart);
 
         RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
         RegisterListener<Listeners.OnMapStart>(OnMapStart);
@@ -139,12 +123,12 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
             try
             {
                 Server.ExecuteCommand($"css_plugins reload {ModuleName}");
-                string formattedPrefix = _messageFormatter!.FormatMessage(Config.ChatPrefix);
+                string formattedPrefix = _messageFormatter!.FormatPrefix();
                 commandInfo.ReplyToCommand($"{formattedPrefix} {Localizer["Reloaded"]}");
             }
             catch (Exception ex)
             {
-                string formattedPrefix = _messageFormatter!.FormatMessage(Config.ChatPrefix);
+                string formattedPrefix = _messageFormatter!.FormatPrefix();
                 commandInfo.ReplyToCommand($"{formattedPrefix} {Localizer["FailedToReload"]}: {ex.Message}");
             }
         });
@@ -173,28 +157,10 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         {
             try
             {
-                string formattedPrefix = _messageFormatter!.FormatMessage(Config.ChatPrefix);
-                string formattedMessage;
-
-                if (Config.UseMultiLang)
-                {
-                    Models.PlayerInfo playerInfo;
-
-                    if (_playerManager!.NeedsCountryUpdate(player!.SteamID))
-                    {
-                        playerInfo = _playerManager.GetOrCreatePlayerInfo(player!, _ipQueryService);
-                    }
-                    else
-                    {
-                        playerInfo = _playerManager.GetBasicPlayerInfo(player!);
-                    }
-
-                    formattedMessage = _messageFormatter.FormatAdMessage(ad, playerInfo, formattedPrefix);
-                }
-                else
-                {
-                    formattedMessage = _messageFormatter.FormatAdMessage(ad, player?.PlayerName ?? "Unknown", "", formattedPrefix);
-                }
+                var playerInfo = Config.UseMultiLang && _playerManager!.NeedsCountryUpdate(player!.SteamID)
+                    ? _playerManager.GetOrCreatePlayerInfo(player!, _ipQueryService)
+                    : _playerManager!.GetBasicPlayerInfo(player!);
+                string formattedMessage = _messageFormatter!.Format(ad.Message, _playerManager.CreateContext(playerInfo));
 
                 if (!string.IsNullOrWhiteSpace(formattedMessage))
                 {
@@ -237,7 +203,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private void SendNoPermissionMessage(CCSPlayerController player)
     {
-        string formattedPrefix = _messageFormatter!.FormatMessage(Config.ChatPrefix);
+        string formattedPrefix = _messageFormatter!.FormatPrefix();
         _playerManager!.SendMessageToPlayer(player, $"{formattedPrefix} {Localizer["NoPermissions"]}");
     }
 

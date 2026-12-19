@@ -4,7 +4,7 @@ using CounterStrikeSharp.API.Modules.Admin;
 
 namespace AutomaticAds.Utils;
 
-public static class Extensions
+public static class PlayerExtensions
 {
     public static bool IsValidPlayer(this CCSPlayerController? player)
     {
@@ -39,21 +39,5 @@ public static class Extensions
         bool isExcluded = !string.IsNullOrWhiteSpace(effectiveExcludeFlag) && player.HasPermission(effectiveExcludeFlag);
 
         return canView && !isExcluded;
-    }
-
-    public static bool MapMatches(this string currentMap, string? configMap)
-    {
-        string effectiveMap = configMap ?? Constants.AllMapsKeyword;
-
-        if (effectiveMap == Constants.AllMapsKeyword)
-            return true;
-
-        if (effectiveMap.EndsWith("*"))
-        {
-            string mapPrefix = effectiveMap.Replace("*", "");
-            return currentMap.StartsWith(mapPrefix);
-        }
-
-        return currentMap.Equals(effectiveMap, StringComparison.OrdinalIgnoreCase);
     }
 }

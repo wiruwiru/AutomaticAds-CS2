@@ -6,6 +6,7 @@ using CounterStrikeSharp.API.Modules.Timers;
 using AutomaticAds.Configs;
 using AutomaticAds.Managers;
 using AutomaticAds.Models;
+using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
@@ -110,25 +111,21 @@ public class AdService
     private readonly IIPQueryService _ipQueryService;
     private readonly AdScheduler _adScheduler;
     private readonly Dictionary<AdConfig, DateTime> _lastAdTimes = new();
-    private string _currentMap = string.Empty;
-    private CCSGameRules? _gameRules;
+    private readonly MapStateManager _mapState;
 
     public AdService(BaseConfig config, MessageFormatter messageFormatter, TimerManager timerManager,
-                    PlayerManager playerManager, IIPQueryService ipQueryService)
+                    PlayerManager playerManager, IIPQueryService ipQueryService, MapStateManager mapState)
     {
         _config = config;
         _messageFormatter = messageFormatter;
         _playerManager = playerManager;
         _ipQueryService = ipQueryService;
         _adScheduler = new AdScheduler(timerManager);
+        _mapState = mapState;
 
         InitializeAdTimes();
         InitializeIntervals();
     }
-
-    public void SetCurrentMap(string mapName) => _currentMap = mapName;
-
-    public void SetGameRules(CCSGameRules? gameRules) => _gameRules = gameRules;
 
     public void StartAdvertising()
     {
@@ -364,12 +361,12 @@ public class AdService
 
     private bool IsMapValid(AdConfig ad)
     {
-        return _currentMap.MapMatches(ad.Map);
+        return MapMatcher.Matches(_mapState.CurrentMap, ad.Map);
     }
 
     private bool IsWarmupStateValid(AdConfig ad)
     {
-        bool isWarmup = _gameRules?.WarmupPeriod ?? false;
+        bool isWarmup = _mapState.IsWarmup;
         if (ad.OnlyInWarmup)
             return isWarmup;
 
@@ -415,28 +412,10 @@ public class AdService
             {
                 try
                 {
-                    string formattedPrefix = _messageFormatter.FormatMessage(_config.ChatPrefix);
-                    string formattedMessage;
-
-                    if (_config.UseMultiLang)
-                    {
-                        Models.PlayerInfo playerInfo;
-
-                        if (_playerManager.NeedsCountryUpdate(player.SteamID))
-                        {
-                            playerInfo = _playerManager.GetOrCreatePlayerInfo(player, _ipQueryService);
-                        }
-                        else
-                        {
-                            playerInfo = _playerManager.GetBasicPlayerInfo(player);
-                        }
-
-                        formattedMessage = _messageFormatter.FormatAdMessage(ad, playerInfo, formattedPrefix);
-                    }
-                    else
-                    {
-                        formattedMessage = _messageFormatter.FormatAdMessage(ad, player.PlayerName ?? "Unknown", "", formattedPrefix);
-                    }
+                    var playerInfo = _config.UseMultiLang && _playerManager.NeedsCountryUpdate(player.SteamID)
+                        ? _playerManager.GetOrCreatePlayerInfo(player, _ipQueryService)
+                        : _playerManager.GetBasicPlayerInfo(player);
+                    string formattedMessage = _messageFormatter.Format(ad.Message, _playerManager.CreateContext(playerInfo));
 
                     if (string.IsNullOrWhiteSpace(formattedMessage))
                     {
