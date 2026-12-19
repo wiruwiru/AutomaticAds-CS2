@@ -4,89 +4,27 @@ namespace AutomaticAds.Utils;
 
 public static class ConfigValidator
 {
+    private const float DefaultCenterHtmlDisplayTime = 5.0f;
+
     public static void ValidateConfig(BaseConfig config)
     {
-        ValidateGlobalInterval(config);
-        ValidateAds(config.Ads, config.GlobalInterval);
-        ValidateChatPrefix(config);
-        ValidateGlobalPlaySound(config);
-        ValidateCenterHtmlDisplayTime(config);
+        config.GlobalInterval = ClampInterval(config.GlobalInterval);
+        foreach (var ad in config.Ads)
+        {
+            ValidateAd(ad, config.GlobalInterval);
+        }
+
+        if (config.ChatPrefix.Length > Constants.MaxPrefixLength) config.ChatPrefix = Constants.DefaultPrefix;
+        if (string.IsNullOrWhiteSpace(config.GlobalPlaySound)) config.GlobalPlaySound = string.Empty;
+        if (config.centerHtmlDisplayTime <= 0) config.centerHtmlDisplayTime = DefaultCenterHtmlDisplayTime;
     }
 
-    private static void ValidateGlobalInterval(BaseConfig config)
+    private static void ValidateAd(AdConfig ad, float globalInterval)
     {
-        if (config.GlobalInterval > Constants.MaxInterval)
-        {
-            config.GlobalInterval = Constants.MaxInterval;
-        }
-
-        if (config.GlobalInterval < Constants.MinInterval)
-        {
-            config.GlobalInterval = Constants.MinInterval;
-        }
-    }
-
-    private static void ValidateAds(List<AdConfig> ads, float globalInterval)
-    {
-        foreach (var ad in ads)
-        {
-            ValidateAdInterval(ad, globalInterval);
-            ValidateTriggerAd(ad);
-        }
-    }
-
-    private static void ValidateAdInterval(AdConfig ad, float globalInterval)
-    {
-        float effectiveInterval = ad.GetEffectiveInterval(globalInterval);
-
-        if (effectiveInterval > Constants.MaxInterval)
-        {
-            if (ad.HasCustomInterval)
-            {
-                ad.IntervalRaw = Constants.MaxInterval;
-            }
-        }
-
-        if (effectiveInterval < Constants.MinInterval)
-        {
-            if (ad.HasCustomInterval)
-            {
-                ad.IntervalRaw = Constants.MinInterval;
-            }
-        }
-
+        if (ad.IntervalRaw.HasValue) ad.IntervalRaw = ClampInterval(ad.IntervalRaw.Value);
         ad.Interval = ad.GetEffectiveInterval(globalInterval);
+        ad.TriggerAd = ad.TriggerAd?.Distinct().ToList();
     }
 
-    private static void ValidateTriggerAd(AdConfig ad)
-    {
-        if (ad.TriggerAd != null)
-        {
-            ad.TriggerAd = ad.TriggerAd.Distinct().ToList();
-        }
-    }
-
-    private static void ValidateChatPrefix(BaseConfig config)
-    {
-        if (config.ChatPrefix.Length > Constants.MaxPrefixLength)
-        {
-            config.ChatPrefix = Constants.DefaultPrefix;
-        }
-    }
-
-    private static void ValidateGlobalPlaySound(BaseConfig config)
-    {
-        if (string.IsNullOrWhiteSpace(config.GlobalPlaySound))
-        {
-            config.GlobalPlaySound = string.Empty;
-        }
-    }
-
-    private static void ValidateCenterHtmlDisplayTime(BaseConfig config)
-    {
-        if (config.centerHtmlDisplayTime <= 0)
-        {
-            config.centerHtmlDisplayTime = 5.0f;
-        }
-    }
+    private static float ClampInterval(float interval) => Math.Clamp(interval, Constants.MinInterval, Constants.MaxInterval);
 }
