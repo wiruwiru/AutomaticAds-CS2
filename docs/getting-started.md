@@ -1,6 +1,6 @@
 # Getting Started
 
-[← Back to README](../README.md) · **Getting Started** · [Configuration](configuration.md) · [Messages](messages.md) · [Examples](examples.md)
+[← Back to README](../README.md) · **Getting Started** · [Configuration](configuration.md) · [Messages](messages.md) · [Panorama](panorama.md) · [Examples](examples.md)
 
 ## Requirements
 - [Metamod:Source](https://www.sourcemm.net/downloads.php/?branch=master)

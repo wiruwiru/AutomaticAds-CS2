@@ -1,6 +1,6 @@
 # Messages
 
-[← Back to README](../README.md) · [Getting Started](getting-started.md) · [Configuration](configuration.md) · **Messages** · [Examples](examples.md)
+[← Back to README](../README.md) · [Getting Started](getting-started.md) · [Configuration](configuration.md) · **Messages** · [Panorama](panorama.md) · [Examples](examples.md)
 
 Everything about writing the text of your ads, welcome and join/leave messages.
 
@@ -91,6 +91,7 @@ Choose where an ad appears with `DisplayType`:
 | `Chat` (default) | Chat | Most ads |
 | `Center` | Plain text in the center of the screen | Short alerts |
 | `CenterHtml` | Center of the screen, with HTML styling | Eye-catching announcements |
+| `Panorama` | A notification card in the position you choose | Polished notifications. Players need the [layout addon](panorama.md) |
 
 ### Chat
 ```json
@@ -111,4 +112,11 @@ Uses HTML instead of color codes. It stays on screen for the ad's `DisplayTime`,
   "DisplayType": "CenterHtml",
   "DisplayTime": 8
 }
+```
+
+### Panorama
+A card with an optional title, the message and a progress bar. Colors are removed; the card uses its theme and accent. See [Panorama](panorama.md) for the options and how players get the layout.
+
+```json
+{ "Message": "Join our Discord: discord.gg/example", "Title": "Community", "DisplayType": "Panorama", "Position": "BottomLeft" }
 ```

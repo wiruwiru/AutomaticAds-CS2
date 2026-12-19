@@ -1,6 +1,6 @@
 # Examples
 
-[← Back to README](../README.md) · [Getting Started](getting-started.md) · [Configuration](configuration.md) · [Messages](messages.md) · **Examples**
+[← Back to README](../README.md) · [Getting Started](getting-started.md) · [Configuration](configuration.md) · [Messages](messages.md) · [Panorama](panorama.md) · **Examples**
 
 Copy the parts you need into `Ads.List` in your config.
 

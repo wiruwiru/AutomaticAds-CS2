@@ -1,6 +1,6 @@
 # Configuration
 
-[← Back to README](../README.md) · [Getting Started](getting-started.md) · **Configuration** · [Messages](messages.md) · [Examples](examples.md)
+[← Back to README](../README.md) · [Getting Started](getting-started.md) · **Configuration** · [Messages](messages.md) · [Panorama](panorama.md) · [Examples](examples.md)
 
 All settings live in `addons/counterstrikesharp/configs/plugins/AutomaticAds/AutomaticAds.json`. The file is split into sections, one per feature. Every option is optional: anything you leave out uses the default shown below.
 
@@ -11,6 +11,7 @@ All settings live in `addons/counterstrikesharp/configs/plugins/AutomaticAds/Aut
 - [Welcome](#welcome)
 - [JoinLeave](#joinleave)
 - [CenterHtml](#centerhtml)
+- [Panorama](#panorama)
 - [Values the plugin corrects](#values-the-plugin-corrects)
 
 ## Overview
@@ -29,6 +30,7 @@ All settings live in `addons/counterstrikesharp/configs/plugins/AutomaticAds/Aut
   "Welcome": { "Enabled": true, "Delay": 3, "Messages": [ { "Message": "{prefix} Hi {playername}!" } ] },
   "JoinLeave": { "Enabled": true, "JoinMessage": "{playername} joined.", "LeaveMessage": "{playername} left." },
   "CenterHtml": { "DisplayTime": 5 },
+  "Panorama": { "DisplayTime": 5, "Position": "TopRight", "Theme": "Dark", "Accent": "Blue", "Size": "Medium", "ShowProgressBar": true },
   "Prefix": "[{Green}AutomaticAds{White}]{White}",
   "AdminFlag": "@css/generic",
   "EnableDebug": false,
@@ -66,8 +68,10 @@ Each entry in `List` is one ad. Only `Message` is required.
 | Option | Default | What it does |
 |---|---|---|
 | `Message` | — | The text to show. Supports [variables](messages.md#variables), [colors](messages.md#colors) and [multiple languages](messages.md#multiple-languages). |
-| `DisplayType` | `"Chat"` | Where it appears: `Chat`, `Center` or `CenterHtml`. See [Display types](messages.md#display-types). |
-| `DisplayTime` | `CenterHtml.DisplayTime` | Seconds a `CenterHtml` ad stays on screen. |
+| `Title` | none | Title of a `Panorama` card. See [Panorama](panorama.md). |
+| `DisplayType` | `"Chat"` | Where it appears: `Chat`, `Center`, `CenterHtml` or `Panorama`. See [Display types](messages.md#display-types). |
+| `DisplayTime` | the type's `DisplayTime` | Seconds a `CenterHtml` or `Panorama` ad stays on screen. |
+| `Position` | `Panorama.Position` | Where a `Panorama` card appears. |
 | `Interval` | `Ads.Interval` | Seconds between sends of this ad. |
 | `Map` | every map | Map where the ad is shown: `"all"`, an exact name like `"de_dust2"`, or a prefix ending in `*` like `"de_*"`. |
 | `ViewFlag` | everyone | Only players with this flag see the ad. `"all"` also means everyone. |
@@ -142,12 +146,24 @@ Both support variables, colors and multiple languages. Player variables (`{playe
 |---|---|---|
 | `DisplayTime` | `5` | Seconds a `CenterHtml` ad stays on screen when it has no `DisplayTime` of its own. |
 
+## Panorama
+The look of `Panorama` cards and the defaults for their ads. Players need the layout addon to see them: see [Panorama](panorama.md).
+
+| Option | Default | What it does |
+|---|---|---|
+| `DisplayTime` | `5` | Seconds a card stays on screen when the ad has no `DisplayTime` of its own. |
+| `Position` | `"TopRight"` | Default position: `TopLeft`, `TopCenter`, `TopRight`, `CenterLeft`, `Center`, `CenterRight`, `BottomLeft`, `BottomCenter` or `BottomRight`. |
+| `Theme` | `"Dark"` | `Dark` or `Light`. |
+| `Accent` | `"Blue"` | `Blue`, `Green`, `Red`, `Gold`, `Purple` or `White`. |
+| `Size` | `"Medium"` | `Small`, `Medium` or `Large`. |
+| `ShowProgressBar` | `true` | Shows the bar that empties while the card is visible. |
+
 ## Values the plugin corrects
 If a value is out of range, the plugin adjusts it on load instead of failing:
 
 | Option | Rule |
 |---|---|
 | `Ads.Interval`, ad `Interval` | Kept between `10` and `3600` seconds. |
-| `CenterHtml.DisplayTime`, ad `DisplayTime` | Kept between `1` and `30` seconds. |
+| `CenterHtml.DisplayTime`, `Panorama.DisplayTime`, ad `DisplayTime` | Kept between `1` and `30` seconds. |
 | `Prefix` | Longer than 80 characters is replaced with `[AutomaticAds]`. |
 | `Commands` | Repeated commands are removed. |
