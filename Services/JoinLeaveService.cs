@@ -1,6 +1,5 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using Microsoft.Extensions.Logging;
 
 using AutomaticAds.Config;
 using AutomaticAds.Managers;
@@ -11,6 +10,8 @@ namespace AutomaticAds.Services;
 
 public class JoinLeaveService
 {
+    private const string LogCategory = "JoinLeave";
+
     private readonly BaseConfigs _config;
     private readonly MessageFormatter _messageFormatter;
     private readonly PlayerManager _playerManager;
@@ -18,16 +19,14 @@ public class JoinLeaveService
     private readonly HashSet<ulong> _processedJoins = new();
     private readonly HashSet<ulong> _processedLeaves = new();
     private readonly TimerManager _timerManager;
-    private readonly ILogger _logger;
 
-    public JoinLeaveService(BaseConfigs config, MessageFormatter messageFormatter, PlayerManager playerManager, IIPQueryService ipQueryService, TimerManager timerManager, ILogger logger)
+    public JoinLeaveService(BaseConfigs config, MessageFormatter messageFormatter, PlayerManager playerManager, IIPQueryService ipQueryService, TimerManager timerManager)
     {
         _config = config;
         _messageFormatter = messageFormatter;
         _playerManager = playerManager;
         _ipQueryService = ipQueryService;
         _timerManager = timerManager;
-        _logger = logger;
     }
 
     public void HandlePlayerJoin(CCSPlayerController player)
@@ -47,7 +46,7 @@ public class JoinLeaveService
             steamId = player.SteamID;
             playerName = player.PlayerName;
             playerIp = player.GetPlayerIpAddress();
-            _logger.LogDebug("HandlePlayerJoin: steamId={SteamId}, name={PlayerName}, ip={PlayerIp}", steamId, playerName, playerIp);
+            Logger.LogDebug(LogCategory, $"HandlePlayerJoin: steamId={steamId}, name={playerName}, ip={playerIp}");
         }
         catch
         {
@@ -56,7 +55,7 @@ public class JoinLeaveService
 
         if (_processedJoins.Contains(steamId))
         {
-            _logger.LogDebug("HandlePlayerJoin: Already processed join for {SteamId}", steamId);
+            Logger.LogDebug(LogCategory, $"HandlePlayerJoin: Already processed join for {steamId}");
             return;
         }
 
@@ -85,7 +84,7 @@ public class JoinLeaveService
                 joiningPlayerInfo.CountryName = Utils.Constants.ErrorMessages.Unknown;
             }
 
-            _logger.LogDebug("HandlePlayerJoin: Player {PlayerName} country={CountryCode}", playerName, joiningPlayerInfo.CountryCode);
+            Logger.LogDebug(LogCategory, $"HandlePlayerJoin: Player {playerName} country={joiningPlayerInfo.CountryCode}");
 
             Server.NextFrame(() =>
             {
@@ -138,14 +137,14 @@ public class JoinLeaveService
                             }
                             catch (Exception ex)
                             {
-                                _logger.LogError(ex, "Error sending join message to player {PlayerName}", targetPlayer.PlayerName ?? "Unknown");
+                                Logger.LogError(LogCategory, $"Error sending join message to player {targetPlayer.PlayerName ?? "Unknown"}: {ex.Message}");
                             }
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error in HandlePlayerJoin NextFrame");
+                    Logger.LogError(LogCategory, $"Error in HandlePlayerJoin NextFrame: {ex.Message}");
                 }
                 finally
                 {
@@ -155,7 +154,7 @@ public class JoinLeaveService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error in HandlePlayerJoin: Player '{PlayerName}'", playerName ?? "Unknown");
+            Logger.LogError(LogCategory, $"Error in HandlePlayerJoin: Player '{playerName ?? "Unknown"}': {ex.Message}");
             _processedJoins.Remove(steamId);
         }
     }
@@ -177,7 +176,7 @@ public class JoinLeaveService
             steamId = player.SteamID;
             playerName = player.PlayerName;
             playerIp = player.GetPlayerIpAddress();
-            _logger.LogDebug("HandlePlayerLeave: steamId={SteamId}, name={PlayerName}", steamId, playerName);
+            Logger.LogDebug(LogCategory, $"HandlePlayerLeave: steamId={steamId}, name={playerName}");
         }
         catch
         {
@@ -186,7 +185,7 @@ public class JoinLeaveService
 
         if (_processedLeaves.Contains(steamId))
         {
-            _logger.LogDebug("HandlePlayerLeave: Already processed leave for {SteamId}", steamId);
+            Logger.LogDebug(LogCategory, $"HandlePlayerLeave: Already processed leave for {steamId}");
             return;
         }
 
@@ -253,13 +252,13 @@ public class JoinLeaveService
                         }
                         catch (Exception ex)
                         {
-                            _logger.LogError(ex, "Error sending leave message to player {PlayerName}", targetPlayer.PlayerName ?? "Unknown");
+                            Logger.LogError(LogCategory, $"Error sending leave message to player {targetPlayer.PlayerName ?? "Unknown"}: {ex.Message}");
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error in HandlePlayerLeave NextFrame");
+                    Logger.LogError(LogCategory, $"Error in HandlePlayerLeave NextFrame: {ex.Message}");
                 }
                 finally
                 {
@@ -269,7 +268,7 @@ public class JoinLeaveService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error in HandlePlayerLeave: Player '{PlayerName}'", playerName ?? "Unknown");
+            Logger.LogError(LogCategory, $"Error in HandlePlayerLeave: Player '{playerName ?? "Unknown"}': {ex.Message}");
             _processedLeaves.Remove(steamId);
         }
     }
@@ -286,7 +285,7 @@ public class JoinLeaveService
             }
             catch
             {
-                _logger.LogError("Error processing player disconnect: Player object is invalid.");
+                Logger.LogError(LogCategory, $"Error processing player disconnect: Player object is invalid.");
             }
         }
     }

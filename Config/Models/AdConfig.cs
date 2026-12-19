@@ -1,10 +1,14 @@
 using System.Text.Json.Serialization;
 using System.Text.Json;
 
+using AutomaticAds.Utils;
+
 namespace AutomaticAds.Config.Models;
 
 public class AdConfig
 {
+    private const string LogCategory = "Config";
+
     private JsonElement? _messageElement;
     private float? _interval;
     private float? _positionX;
@@ -174,7 +178,7 @@ public class AdConfig
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error parsing message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error parsing message: {ex.Message}");
         }
 
         return string.Empty;

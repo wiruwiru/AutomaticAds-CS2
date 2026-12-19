@@ -1,10 +1,14 @@
 using System.Text.Json.Serialization;
 using System.Text.Json;
 
+using AutomaticAds.Utils;
+
 namespace AutomaticAds.Config.Models;
 
 public class WelcomeConfig
 {
+    private const string LogCategory = "Config";
+
     private JsonElement? _welcomeMessageElement;
 
     [JsonPropertyName("WelcomeMessage")]
@@ -70,7 +74,7 @@ public class WelcomeConfig
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error parsing Welcome message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error parsing Welcome message: {ex.Message}");
         }
 
         return string.Empty;

@@ -2,7 +2,6 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Timers;
-using Microsoft.Extensions.Logging;
 
 using AutomaticAds.Config;
 using AutomaticAds.Config.Models;
@@ -103,25 +102,25 @@ public class AdScheduler
 
 public class AdService
 {
+    private const string LogCategory = "Ads";
+
     private readonly BaseConfigs _config;
     private readonly MessageFormatter _messageFormatter;
     private readonly PlayerManager _playerManager;
     private readonly IIPQueryService _ipQueryService;
     private readonly AdScheduler _adScheduler;
     private readonly Dictionary<AdConfig, DateTime> _lastAdTimes = new();
-    private readonly ILogger _logger;
     private string _currentMap = string.Empty;
     private CCSGameRules? _gameRules;
 
     public AdService(BaseConfigs config, MessageFormatter messageFormatter, TimerManager timerManager,
-                    PlayerManager playerManager, IIPQueryService ipQueryService, ILogger logger)
+                    PlayerManager playerManager, IIPQueryService ipQueryService)
     {
         _config = config;
         _messageFormatter = messageFormatter;
         _playerManager = playerManager;
         _ipQueryService = ipQueryService;
         _adScheduler = new AdScheduler(timerManager);
-        _logger = logger;
 
         InitializeAdTimes();
         InitializeIntervals();
@@ -133,7 +132,7 @@ public class AdService
 
     public void StartAdvertising()
     {
-        _logger.LogDebug("StartAdvertising: SendAdsInOrder={SendAdsInOrder}, total ads={AdCount}", _config.SendAdsInOrder, _config.Ads.Count);
+        Logger.LogDebug(LogCategory, $"StartAdvertising: SendAdsInOrder={_config.SendAdsInOrder}, total ads={_config.Ads.Count}");
 
         if (_config.SendAdsInOrder)
         {
@@ -152,7 +151,7 @@ public class AdService
         foreach (var adType in adTypes)
         {
             var (orderedAds, unorderedAds) = GetOrderedAndUnorderedAds(adType);
-            _logger.LogDebug("StartOrderedAdvertising: {AdType} - ordered={OrderedCount}, unordered={UnorderedCount}", adType, orderedAds.Count, unorderedAds.Count);
+            Logger.LogDebug(LogCategory, $"StartOrderedAdvertising: {adType} - ordered={orderedAds.Count}, unordered={unorderedAds.Count}");
 
             if (orderedAds.Any())
             {
@@ -263,11 +262,11 @@ public class AdService
             }
 
             _lastAdTimes[ad] = DateTime.Now;
-            _logger.LogDebug("SendAdToPlayers: Sent ad to {PlayersReached}/{TargetPlayers} players", playersReached, targetPlayers.Count);
+            Logger.LogDebug(LogCategory, $"SendAdToPlayers: Sent ad to {playersReached}/{targetPlayers.Count} players");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error sending ad '{AdPreview}'", GetAdPreview(ad));
+            Logger.LogError(LogCategory, $"Error sending ad '{GetAdPreview(ad)}': {ex.Message}");
         }
     }
 
@@ -306,7 +305,7 @@ public class AdService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error sending on-dead ads to player {PlayerName}", deadPlayer?.PlayerName ?? "Unknown");
+            Logger.LogError(LogCategory, $"Error sending on-dead ads to player {deadPlayer?.PlayerName ?? "Unknown"}: {ex.Message}");
         }
     }
 
@@ -338,7 +337,7 @@ public class AdService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error checking if ad '{AdPreview}' should be sent to player {PlayerName}", GetAdPreview(ad), player.PlayerName ?? "Unknown");
+            Logger.LogError(LogCategory, $"Error checking if ad '{GetAdPreview(ad)}' should be sent to player {player.PlayerName ?? "Unknown"}: {ex.Message}");
             return false;
         }
     }
@@ -469,13 +468,13 @@ public class AdService
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error in SendAdToPlayer NextFrame");
+                    Logger.LogError(LogCategory, $"Error in SendAdToPlayer NextFrame: {ex.Message}");
                 }
             });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error sending ad to player {PlayerName}", player.PlayerName ?? "Unknown");
+            Logger.LogError(LogCategory, $"Error sending ad to player {player.PlayerName ?? "Unknown"}: {ex.Message}");
         }
     }
 }

@@ -1,7 +1,6 @@
 using System.Net;
 using MaxMind.Db;
 using MaxMind.GeoIP2;
-using Microsoft.Extensions.Logging;
 
 using AutomaticAds.Utils;
 
@@ -15,31 +14,31 @@ public interface IIPQueryService
 
 public class IPQueryService : IIPQueryService
 {
-    private readonly DatabaseReader? _reader;
-    private readonly ILogger _logger;
+    private const string LogCategory = "GeoIp";
 
-    public IPQueryService(string moduleDirectory, ILogger logger)
+    private readonly DatabaseReader? _reader;
+
+    public IPQueryService(string moduleDirectory)
     {
-        _logger = logger;
         string dbPath = Path.Combine(moduleDirectory, "GeoLite2-Country.mmdb");
-        _logger.LogInformation("Looking for GeoLite2-Country.mmdb at: {Path}", dbPath);
+        Logger.LogInfo(LogCategory, $"Looking for GeoLite2-Country.mmdb at: {dbPath}");
 
         if (!File.Exists(dbPath))
         {
-            _logger.LogError("GeoLite2-Country.mmdb not found at: {Path}", dbPath);
+            Logger.LogError(LogCategory, $"GeoLite2-Country.mmdb not found at: {dbPath}");
             return;
         }
 
-        _logger.LogInformation("Found mmdb file, size: {Size} bytes", new FileInfo(dbPath).Length);
+        Logger.LogInfo(LogCategory, $"Found mmdb file, size: {new FileInfo(dbPath).Length} bytes");
 
         try
         {
             _reader = new DatabaseReader(dbPath, FileAccessMode.Memory);
-            _logger.LogInformation("GeoLite2 database loaded successfully");
+            Logger.LogInfo(LogCategory, $"GeoLite2 database loaded successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to load GeoLite2 database");
+            Logger.LogError(LogCategory, $"Failed to load GeoLite2 database: {ex.Message}");
         }
     }
 
@@ -47,7 +46,7 @@ public class IPQueryService : IIPQueryService
     {
         if (_reader == null || string.IsNullOrWhiteSpace(ipAddress))
         {
-            _logger.LogInformation("GetCountryCode: reader={ReaderAvailable}, ip='{Ip}'", _reader != null, ipAddress);
+            Logger.LogInfo(LogCategory, $"GetCountryCode: reader={_reader != null}, ip='{ipAddress}'");
             return Constants.ErrorMessages.CountryCodeError;
         }
 
@@ -55,23 +54,23 @@ public class IPQueryService : IIPQueryService
         {
             if (!IPAddress.TryParse(ipAddress, out var ip))
             {
-                _logger.LogInformation("GetCountryCode: Invalid IP format '{Ip}'", ipAddress);
+                Logger.LogInfo(LogCategory, $"GetCountryCode: Invalid IP format '{ipAddress}'");
                 return Constants.ErrorMessages.CountryCodeError;
             }
 
             if (_reader.TryCountry(ip, out var response) && response != null)
             {
                 var isoCode = response.Country.IsoCode;
-                _logger.LogInformation("GetCountryCode: IP={Ip}, IsoCode={IsoCode}", ipAddress, isoCode);
+                Logger.LogInfo(LogCategory, $"GetCountryCode: IP={ipAddress}, IsoCode={isoCode}");
                 return isoCode ?? Constants.ErrorMessages.CountryCodeError;
             }
 
-            _logger.LogInformation("GetCountryCode: TryCountry returned false for IP={Ip}", ipAddress);
+            Logger.LogInfo(LogCategory, $"GetCountryCode: TryCountry returned false for IP={ipAddress}");
             return Constants.ErrorMessages.CountryCodeError;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "GetCountryCode exception for IP={Ip}", ipAddress);
+            Logger.LogError(LogCategory, $"GetCountryCode exception for IP={ipAddress}: {ex.Message}");
             return Constants.ErrorMessages.CountryCodeError;
         }
     }

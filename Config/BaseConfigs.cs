@@ -124,6 +124,9 @@ public class BaseConfigs : BasePluginConfig
         }
     };
 
+    [JsonPropertyName("EnableDebug")]
+    public bool EnableDebug { get; set; } = false;
+
     [JsonPropertyName("ConfigVersion")]
     public override int Version { get; set; } = 1;
 }

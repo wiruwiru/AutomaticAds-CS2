@@ -1,10 +1,14 @@
 using System.Text.Json.Serialization;
 using System.Text.Json;
 
+using AutomaticAds.Utils;
+
 namespace AutomaticAds.Config.Models;
 
 public class JoinLeaveConfig
 {
+    private const string LogCategory = "Config";
+
     private JsonElement? _joinMessageElement;
     private JsonElement? _leaveMessageElement;
 
@@ -83,7 +87,7 @@ public class JoinLeaveConfig
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error parsing JoinLeave message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error parsing JoinLeave message: {ex.Message}");
         }
 
         return string.Empty;

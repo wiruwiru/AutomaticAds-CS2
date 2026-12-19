@@ -9,6 +9,8 @@ namespace AutomaticAds.Services;
 
 public class WelcomeService
 {
+    private const string LogCategory = "Welcome";
+
     private readonly BaseConfigs _config;
     private readonly MessageFormatter _messageFormatter;
     private readonly TimerManager _timerManager;
@@ -119,7 +121,7 @@ public class WelcomeService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error sending welcome message to player {player.PlayerName ?? "Unknown"}: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error sending welcome message to player {player.PlayerName ?? "Unknown"}: {ex.Message}");
         }
     }
 }

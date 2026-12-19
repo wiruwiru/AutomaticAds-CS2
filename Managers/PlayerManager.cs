@@ -1,7 +1,6 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using System.Collections.Concurrent;
-using Microsoft.Extensions.Logging;
 
 using AutomaticAds.Models;
 using AutomaticAds.Config;
@@ -12,6 +11,8 @@ namespace AutomaticAds.Managers;
 
 public class PlayerManager
 {
+    private const string LogCategory = "Players";
+
     private readonly AutomaticAdsBase? _plugin;
     private readonly ConcurrentDictionary<ulong, PlayerInfo> _playerInfoCache = new();
     private readonly ConcurrentDictionary<ulong, DateTime> _cacheTimestamps = new();
@@ -43,12 +44,12 @@ public class PlayerManager
         try
         {
             ulong steamId = player.SteamID;
-            _plugin?.Logger.LogDebug("GetOrCreatePlayerInfo: steamId={SteamId}, player={PlayerName}", steamId, player.PlayerName);
+            Logger.LogDebug(LogCategory, $"GetOrCreatePlayerInfo: steamId={steamId}, player={player.PlayerName}");
 
             var cachedInfo = GetCachedPlayerInfo(steamId);
             if (cachedInfo != null && IsValidCachedInfo(cachedInfo))
             {
-                _plugin?.Logger.LogDebug("GetOrCreatePlayerInfo: Using cached info for {SteamId}", steamId);
+                Logger.LogDebug(LogCategory, $"GetOrCreatePlayerInfo: Using cached info for {steamId}");
                 return cachedInfo;
             }
 
@@ -56,12 +57,12 @@ public class PlayerManager
             EnrichWithCountryInfoIfNeeded(playerInfo, ipQueryService);
             UpdateCache(steamId, playerInfo);
 
-            _plugin?.Logger.LogDebug("GetOrCreatePlayerInfo: Created new info for {SteamId}, country={CountryCode}", steamId, playerInfo.CountryCode);
+            Logger.LogDebug(LogCategory, $"GetOrCreatePlayerInfo: Created new info for {steamId}, country={playerInfo.CountryCode}");
             return playerInfo;
         }
         catch (Exception ex)
         {
-            _plugin?.Logger.LogError(ex, "Error getting/creating player info");
+            Logger.LogError(LogCategory, $"Error getting/creating player info: {ex.Message}");
             return CreatePlayerInfo(player);
         }
     }
@@ -74,19 +75,19 @@ public class PlayerManager
 
             if (_playerInfoCache.TryGetValue(steamId, out var cachedInfo))
             {
-                _plugin?.Logger.LogDebug("GetBasicPlayerInfo: Using cached info for {SteamId}", steamId);
+                Logger.LogDebug(LogCategory, $"GetBasicPlayerInfo: Using cached info for {steamId}");
                 return cachedInfo;
             }
 
             var basicInfo = CreateBasicPlayerInfo(player);
             AddToCache(steamId, basicInfo);
 
-            _plugin?.Logger.LogDebug("GetBasicPlayerInfo: Created basic info for {SteamId}", steamId);
+            Logger.LogDebug(LogCategory, $"GetBasicPlayerInfo: Created basic info for {steamId}");
             return basicInfo;
         }
         catch (Exception ex)
         {
-            _plugin?.Logger.LogError(ex, "Error getting basic player info");
+            Logger.LogError(LogCategory, $"Error getting basic player info: {ex.Message}");
             return CreatePlayerInfo(player);
         }
     }
@@ -111,7 +112,7 @@ public class PlayerManager
                          ipQueryService != null &&
                          !string.IsNullOrEmpty(playerInfo.IpAddress);
 
-        _plugin?.Logger.LogDebug("EnrichWithCountryInfoIfNeeded: shouldQuery={ShouldQuery}, ip={Ip}", shouldQuery, playerInfo.IpAddress);
+        Logger.LogDebug(LogCategory, $"EnrichWithCountryInfoIfNeeded: shouldQuery={shouldQuery}, ip={playerInfo.IpAddress}");
 
         if (!shouldQuery)
         {
@@ -174,11 +175,11 @@ public class PlayerManager
             _playerInfoCache.TryRemove(steamId, out _);
             _cacheTimestamps.TryRemove(steamId, out _);
             _screenTextService?.OnPlayerDisconnect(player);
-            _plugin?.Logger.LogDebug("ClearPlayerCache: Cleared cache for {SteamId}", steamId);
+            Logger.LogDebug(LogCategory, $"ClearPlayerCache: Cleared cache for {steamId}");
         }
         catch (Exception ex)
         {
-            _plugin?.Logger.LogError(ex, "Error clearing player cache");
+            Logger.LogError(LogCategory, $"Error clearing player cache: {ex.Message}");
         }
     }
 
@@ -205,7 +206,7 @@ public class PlayerManager
 
         if (expiredKeys.Count > 0)
         {
-            _plugin?.Logger.LogDebug("Cleaned up {Count} expired cache entries", expiredKeys.Count);
+            Logger.LogDebug(LogCategory, $"Cleaned up {expiredKeys.Count} expired cache entries");
         }
     }
 
@@ -232,7 +233,7 @@ public class PlayerManager
                 }
                 catch (Exception ex)
                 {
-                    _plugin?.Logger.LogError(ex, "Error playing sound to player");
+                    Logger.LogError(LogCategory, $"Error playing sound to player: {ex.Message}");
                 }
             });
         }
@@ -283,7 +284,7 @@ public class PlayerManager
             }
             catch (Exception ex)
             {
-                _plugin?.Logger.LogError(ex, "Error sending message to player");
+                Logger.LogError(LogCategory, $"Error sending message to player: {ex.Message}");
             }
         });
     }

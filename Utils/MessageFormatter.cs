@@ -13,6 +13,8 @@ namespace AutomaticAds.Utils;
 
 public class MessageFormatter
 {
+    private const string LogCategory = "Messages";
+
     private readonly BaseConfigs? _config;
     private string _currentMap = string.Empty;
     private Dictionary<string, string> _cachedServerVariables = new();
@@ -93,7 +95,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error formatting ad message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error formatting ad message: {ex.Message}");
             return string.Empty;
         }
     }
@@ -118,7 +120,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error formatting ad message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error formatting ad message: {ex.Message}");
             return string.Empty;
         }
     }
@@ -148,7 +150,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error formatting join/leave message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error formatting join/leave message: {ex.Message}");
             return string.Empty;
         }
     }
@@ -174,7 +176,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error formatting welcome message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error formatting welcome message: {ex.Message}");
             return string.Empty;
         }
     }
@@ -205,7 +207,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error formatting basic join/leave message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error formatting basic join/leave message: {ex.Message}");
             return string.Empty;
         }
     }
@@ -225,7 +227,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error formatting basic welcome message: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error formatting basic welcome message: {ex.Message}");
             return string.Empty;
         }
     }
@@ -253,7 +255,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error getting player language: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error getting player language: {ex.Message}");
             return "en";
         }
     }
@@ -279,7 +281,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error mapping country code to language: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error mapping country code to language: {ex.Message}");
             return _config?.DefaultLanguage ?? "en";
         }
     }
@@ -363,7 +365,7 @@ public class MessageFormatter
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[AutomaticAds] Error updating server variables: {ex.Message}");
+                Logger.LogError(LogCategory, $"Error updating server variables: {ex.Message}");
                 if (_cachedServerVariables.Count == 0)
                 {
                     _cachedServerVariables = GetFallbackServerVariables();
@@ -453,7 +455,7 @@ public class MessageFormatter
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[AutomaticAds] Error checking admin permissions for player {player.PlayerName}: {ex.Message}");
+                    Logger.LogError(LogCategory, $"Error checking admin permissions for player {player.PlayerName}: {ex.Message}");
                     continue;
                 }
             }
@@ -462,7 +464,7 @@ public class MessageFormatter
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[AutomaticAds] Error getting administrator info: {ex.Message}");
+            Logger.LogError(LogCategory, $"Error getting administrator info: {ex.Message}");
             return new List<string>();
         }
     }

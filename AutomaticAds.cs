@@ -3,7 +3,6 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
-using Microsoft.Extensions.Logging;
 
 using AutomaticAds.Config;
 using AutomaticAds.Config.Models;
@@ -16,6 +15,8 @@ namespace AutomaticAds;
 [MinimumApiVersion(381)]
 public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
 {
+    private const string LogCategory = "Core";
+
     public override string ModuleName => "AutomaticAds";
     public override string ModuleVersion => "1.3.0";
     public override string ModuleAuthor => "luca.uy";
@@ -45,7 +46,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
 
     public override void Load(bool hotReload)
     {
-        Logger.LogDebug("Loading AutomaticAds v{Version}, hotReload={HotReload}", ModuleVersion, hotReload);
+        Utils.Logger.LogDebug(LogCategory, $"Loading AutomaticAds v{ModuleVersion}, hotReload={hotReload}");
         InitializeServices();
         RegisterEventHandlers();
         RegisterCommands();
@@ -62,30 +63,31 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
             OnMapStart(Server.MapName);
         }
 
-        Logger.LogDebug("AutomaticAds loaded successfully");
+        Utils.Logger.LogDebug(LogCategory, $"AutomaticAds loaded successfully");
     }
 
     public void OnConfigParsed(BaseConfigs config)
     {
         ConfigValidator.ValidateConfig(config);
         Config = config;
-        Logger.LogDebug("Configuration parsed and validated");
+        Utils.Logger.Config = config;
+        Utils.Logger.LogDebug(LogCategory, $"Configuration parsed and validated");
     }
 
     private void InitializeServices()
     {
-        Logger.LogDebug("Initializing services...");
+        Utils.Logger.LogDebug(LogCategory, $"Initializing services...");
         _messageFormatter = new MessageFormatter(Config);
         _timerManager = new TimerManager(this);
         _playerManager = new PlayerManager(this);
-        _ipQueryService = new IPQueryService(ModuleDirectory, Logger);
+        _ipQueryService = new IPQueryService(ModuleDirectory);
         _screenTextService = new ScreenTextService(_timerManager, Config.ScreenDisplayTime);
         _playerManager.SetScreenTextService(_screenTextService);
 
-        _adService = new AdService(Config, _messageFormatter, _timerManager, _playerManager, _ipQueryService, Logger);
+        _adService = new AdService(Config, _messageFormatter, _timerManager, _playerManager, _ipQueryService);
         _welcomeService = new WelcomeService(Config, _messageFormatter, _timerManager, _playerManager);
-        _joinLeaveService = new JoinLeaveService(Config, _messageFormatter, _playerManager, _ipQueryService, _timerManager, Logger);
-        Logger.LogDebug("Services initialized");
+        _joinLeaveService = new JoinLeaveService(Config, _messageFormatter, _playerManager, _ipQueryService, _timerManager);
+        Utils.Logger.LogDebug(LogCategory, $"Services initialized");
     }
 
     private void RegisterEventHandlers()
@@ -165,7 +167,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
         if (!player.IsValidPlayer())
             return;
 
-        Logger.LogDebug("HandleTriggerCommand: player={PlayerName}, commands={Commands}", player?.PlayerName, string.Join(",", ad.TriggerAd ?? []));
+        Utils.Logger.LogDebug(LogCategory, $"HandleTriggerCommand: player={player?.PlayerName}, commands={string.Join(",", ad.TriggerAd ?? [])}");
 
         Server.NextFrame(() =>
         {
@@ -222,7 +224,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Error in HandleTriggerCommand");
+                Utils.Logger.LogError(LogCategory, $"Error in HandleTriggerCommand: {ex.Message}");
             }
         });
     }
@@ -241,13 +243,13 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
 
     private void OnMapStart(string mapName)
     {
-        Logger.LogDebug("OnMapStart: {MapName}", mapName);
+        Utils.Logger.LogDebug(LogCategory, $"OnMapStart: {mapName}");
         _adService?.StartAdvertising();
     }
 
     private void OnMapEnd()
     {
-        Logger.LogDebug("OnMapEnd: clearing state");
+        Utils.Logger.LogDebug(LogCategory, $"OnMapEnd: clearing state");
         _centerHtmlStartTimes.Clear();
         _activeCenterHtmlMessages.Clear();
         _lastCenterHtmlUpdateTimes.Clear();
@@ -337,7 +339,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
             return HookResult.Continue;
 
         var player = @event.Userid;
-        Logger.LogDebug("OnPlayerFullConnect: {PlayerName} (SteamID: {SteamID})", player.PlayerName, player.SteamID);
+        Utils.Logger.LogDebug(LogCategory, $"OnPlayerFullConnect: {player.PlayerName} (SteamID: {player.SteamID})");
 
         if (Config.EnableJoinLeaveMessages || Config.UseMultiLang)
         {
@@ -356,7 +358,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
         try
         {
             var playerInfo = _playerManager!.GetOrCreatePlayerInfo(player, _ipQueryService);
-            Logger.LogDebug("HandlePlayerConnectWithCountryInfo: {PlayerName}, country={CountryCode}", player.PlayerName, playerInfo.CountryCode);
+            Utils.Logger.LogDebug(LogCategory, $"HandlePlayerConnectWithCountryInfo: {player.PlayerName}, country={playerInfo.CountryCode}");
             Server.NextFrame(() =>
             {
                 try
@@ -373,13 +375,13 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogError(ex, "Error in HandlePlayerConnectWithCountryInfo NextFrame");
+                    Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectWithCountryInfo NextFrame: {ex.Message}");
                 }
             });
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error in HandlePlayerConnectWithCountryInfo");
+            Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectWithCountryInfo: {ex.Message}");
             HandlePlayerConnectBasic(player);
         }
     }
@@ -401,13 +403,13 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogError(ex, "Error in HandlePlayerConnectBasic NextFrame");
+                    Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectBasic NextFrame: {ex.Message}");
                 }
             });
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error in HandlePlayerConnectBasic");
+            Utils.Logger.LogError(LogCategory, $"Error in HandlePlayerConnectBasic: {ex.Message}");
         }
     }
 
@@ -428,7 +430,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
         if (!player.IsValidPlayer())
             return HookResult.Continue;
 
-        Logger.LogDebug("OnPlayerDisconnect: {PlayerName}", player?.PlayerName);
+        Utils.Logger.LogDebug(LogCategory, $"OnPlayerDisconnect: {player?.PlayerName}");
 
         StopCenterHtmlMessage(player!);
 
@@ -484,7 +486,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
 
     public override void Unload(bool hotReload)
     {
-        Logger.LogDebug("Unloading AutomaticAds, hotReload={HotReload}", hotReload);
+        Utils.Logger.LogDebug(LogCategory, $"Unloading AutomaticAds, hotReload={hotReload}");
         _timerManager?.KillAllTimers();
         _screenTextService?.ClearAllPlayerTexts();
         _playerManager?.ClearAllCache();
