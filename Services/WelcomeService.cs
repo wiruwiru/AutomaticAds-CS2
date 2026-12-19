@@ -43,10 +43,6 @@ public class WelcomeService : FeatureService
 
     public void OnPlayerDisconnected(CCSPlayerController player) => _welcomedPlayers.Remove(player.SteamID);
 
-    protected override void OnEnable()
-    {
-    }
-
     protected override void OnDisable() => _welcomedPlayers.Clear();
 
     private void SendWelcome(ulong steamId, WelcomeConfig welcome)

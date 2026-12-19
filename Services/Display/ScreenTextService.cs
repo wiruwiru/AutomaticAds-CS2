@@ -58,10 +58,6 @@ public class ScreenTextService : FeatureService
         RemoveAllEntities(_anchorHandles);
     }
 
-    protected override void OnEnable()
-    {
-    }
-
     protected override void OnDisable() => RemoveAll();
 
     private CPointOrient? FindOrCreateAnchor(CCSPlayerController player)

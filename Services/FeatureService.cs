@@ -37,7 +37,9 @@ public abstract class FeatureService
         OnDisable();
     }
 
-    protected abstract void OnEnable();
+    protected virtual void OnEnable()
+    {
+    }
 
     protected virtual void OnDisable()
     {

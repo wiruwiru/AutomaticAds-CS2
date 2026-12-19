@@ -53,10 +53,6 @@ public class CenterHtmlService : FeatureService
         }
     }
 
-    protected override void OnEnable()
-    {
-    }
-
     protected override void OnDisable() => _activeMessages.Clear();
 
     private void RedrawActiveMessages(DateTime now)

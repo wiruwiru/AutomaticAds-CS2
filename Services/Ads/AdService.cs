@@ -42,10 +42,6 @@ public class AdService : FeatureService
         RunGuarded(() => SendDeathAds(player));
     }
 
-    protected override void OnEnable()
-    {
-    }
-
     protected override void OnDisable() => _intervals.Clear();
 
     private void ScheduleAll()

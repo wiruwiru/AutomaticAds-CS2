@@ -46,8 +46,4 @@ public class JoinLeaveService : FeatureService
     {
         if (IsEnabled) info.DontBroadcast = true;
     }
-
-    protected override void OnEnable()
-    {
-    }
 }
