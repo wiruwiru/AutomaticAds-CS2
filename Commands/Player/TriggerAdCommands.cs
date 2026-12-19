@@ -1,4 +1,3 @@
-using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 
 using AutomaticAds.Configs;
@@ -34,11 +33,6 @@ public class TriggerAdCommands
 
     private void SendTo(CCSPlayerController? player, AdConfig ad)
     {
-        if (!player.IsValidPlayer()) return;
-
-        Server.NextFrame(() =>
-        {
-            if (player.IsValidPlayer()) _delivery.Send(player!, ad);
-        });
+        if (player.IsValidPlayer()) _delivery.Send(player!, ad);
     }
 }

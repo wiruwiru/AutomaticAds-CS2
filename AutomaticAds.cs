@@ -113,13 +113,8 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         if (!player.IsValidPlayer()) return HookResult.Continue;
 
         _playerInfo.GetInfo(player!);
-        Server.NextFrame(() =>
-        {
-            if (!player.IsValidPlayer()) return;
-
-            _joinLeaveService.OnPlayerConnected(player!);
-            _welcomeService.OnPlayerConnected(player!);
-        });
+        _joinLeaveService.OnPlayerConnected(player!);
+        _welcomeService.OnPlayerConnected(player!);
         return HookResult.Continue;
     }
 

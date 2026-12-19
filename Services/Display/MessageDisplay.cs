@@ -1,4 +1,3 @@
-using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 
 using AutomaticAds.Models;
@@ -23,20 +22,6 @@ public class MessageDisplay
     {
         if (!player.IsValidPlayer() || string.IsNullOrWhiteSpace(message)) return;
 
-        Server.NextFrame(() => ShowNow(player, message, request));
-    }
-
-    public void PlaySound(CCSPlayerController player, string soundName)
-    {
-        if (!player.IsValidPlayer() || string.IsNullOrWhiteSpace(soundName)) return;
-
-        Server.NextFrame(() => PlaySoundNow(player, soundName));
-    }
-
-    private void ShowNow(CCSPlayerController player, string message, DisplayRequest request)
-    {
-        if (!player.IsValidPlayer()) return;
-
         try
         {
             ShowByType(player, message, request);
@@ -44,6 +29,20 @@ public class MessageDisplay
         catch (Exception exception)
         {
             Logger.LogError(LogCategory, $"Error showing a message to {player.PlayerName}: {exception.Message}");
+        }
+    }
+
+    public void PlaySound(CCSPlayerController player, string soundName)
+    {
+        if (!player.IsValidPlayer() || string.IsNullOrWhiteSpace(soundName)) return;
+
+        try
+        {
+            player.ExecuteClientCommand($"play {soundName}");
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(LogCategory, $"Error playing a sound to {player.PlayerName}: {exception.Message}");
         }
     }
 
@@ -64,20 +63,6 @@ public class MessageDisplay
             default:
                 player.PrintToChat(message);
                 break;
-        }
-    }
-
-    private static void PlaySoundNow(CCSPlayerController player, string soundName)
-    {
-        if (!player.IsValidPlayer()) return;
-
-        try
-        {
-            player.ExecuteClientCommand($"play {soundName}");
-        }
-        catch (Exception exception)
-        {
-            Logger.LogError(LogCategory, $"Error playing a sound to {player.PlayerName}: {exception.Message}");
         }
     }
 }

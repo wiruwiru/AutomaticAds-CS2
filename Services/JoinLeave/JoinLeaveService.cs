@@ -39,6 +39,7 @@ public class JoinLeaveService : FeatureService
 
         var subject = _playerInfo.GetInfo(player);
         ulong steamId = player.SteamID;
+        // NOTE: Deferred so the leaving player is no longer counted in {players}
         Server.NextFrame(() => RunGuarded(() => _broadcaster.Broadcast(messages.LeaveMessage, subject, steamId)));
     }
 
