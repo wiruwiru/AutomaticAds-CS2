@@ -107,7 +107,7 @@ Fixes #123
 ### Questions and Support
 - **GitHub Discussions**: For general questions and discussions
 - **GitHub Issues**: For bug reports and feature requests
-- **Documentation**: Check the [complete documentation](https://www.lucauy.dev/docs/automaticads) first
+- **Documentation**: Check the [documentation](docs/getting-started.md) first
 
 ### Development Setup
 1. **Clone the repository**
