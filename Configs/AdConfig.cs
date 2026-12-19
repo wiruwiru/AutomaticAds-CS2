@@ -6,72 +6,56 @@ namespace AutomaticAds.Configs;
 
 public class AdConfig
 {
-    private float? _interval;
-
-    [JsonPropertyName("message")]
+    [JsonPropertyName("Message")]
     public LocalizedText Message { get; set; } = LocalizedText.FromText(string.Empty);
 
-    [JsonPropertyName("viewFlag")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ViewFlag { get; set; } = null;
-
-    [JsonPropertyName("excludeFlag")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ExcludeFlag { get; set; } = null;
-
-    [JsonPropertyName("map")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Map { get; set; } = null;
-
-    [JsonPropertyName("interval")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public float? IntervalRaw
-    {
-        get => _interval;
-        set => _interval = value;
-    }
-
-    [JsonIgnore]
-    public float Interval { get; set; } = 30;
-
-    [JsonPropertyName("disableSound")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool DisableSound { get; set; } = false;
-
-    [JsonPropertyName("onlyInWarmup")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool OnlyInWarmup { get; set; } = false;
-
-    [JsonPropertyName("onlySpec")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool onlySpec { get; set; } = false;
-
-    [JsonPropertyName("onDead")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool onDead { get; set; } = false;
-
-    [JsonPropertyName("triggerAd")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public List<string>? TriggerAd { get; set; } = null;
-
-    [JsonPropertyName("disableInterval")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool DisableInterval { get; set; } = false;
-
-    [JsonPropertyName("disableOrder")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool DisableOrder { get; set; } = false;
-
-    [JsonPropertyName("playSoundName")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? PlaySoundName { get; set; } = null;
-
-    [JsonPropertyName("displayType")]
+    [JsonPropertyName("DisplayType")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public DisplayType DisplayType { get; set; } = DisplayType.Chat;
 
-    public float GetEffectiveInterval(float globalInterval)
-    {
-        return _interval ?? globalInterval;
-    }
+    [JsonPropertyName("Interval")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public float? Interval { get; set; } = null;
+
+    [JsonPropertyName("Map")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Map { get; set; } = null;
+
+    [JsonPropertyName("ViewFlag")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ViewFlag { get; set; } = null;
+
+    [JsonPropertyName("ExcludeFlag")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExcludeFlag { get; set; } = null;
+
+    [JsonPropertyName("OnlyInWarmup")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OnlyInWarmup { get; set; } = false;
+
+    [JsonPropertyName("OnlySpectators")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OnlySpectators { get; set; } = false;
+
+    [JsonPropertyName("OnDeath")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OnDeath { get; set; } = false;
+
+    [JsonPropertyName("Commands")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? Commands { get; set; } = null;
+
+    [JsonPropertyName("SendAutomatically")]
+    public bool SendAutomatically { get; set; } = true;
+
+    [JsonPropertyName("IgnoreOrder")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IgnoreOrder { get; set; } = false;
+
+    [JsonPropertyName("Sound")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Sound { get; set; } = null;
+
+    [JsonPropertyName("PlaySound")]
+    public bool PlaySound { get; set; } = true;
 }

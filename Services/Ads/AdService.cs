@@ -44,11 +44,11 @@ public class AdService : FeatureService
 
     private void ScheduleAll()
     {
-        Logger.LogDebug(FeatureName, $"Scheduling {_config.Ads.Count} ads, in order={_config.SendAdsInOrder}");
+        Logger.LogDebug(FeatureName, $"Scheduling {_config.Ads.List.Count} ads, in order={_config.Ads.SendInOrder}");
         foreach (var type in AdTypes)
         {
-            var ads = AdEligibility.Select(_config.Ads, type);
-            var ordered = _config.SendAdsInOrder ? ads.Where(ad => !ad.DisableOrder).ToList() : [];
+            var ads = AdEligibility.Select(_config.Ads.List, type);
+            var ordered = _config.Ads.SendInOrder ? ads.Where(ad => !ad.IgnoreOrder).ToList() : [];
 
             if (ordered.Count > 0) ScheduleRotation(type, new AdRotation(ordered));
             foreach (var ad in ads.Except(ordered))
@@ -61,7 +61,7 @@ public class AdService : FeatureService
     private void ScheduleRotation(AdType type, AdRotation rotation)
     {
         var ad = rotation.Current;
-        AddTimer(ad.Interval, () =>
+        AddTimer(ad.Interval.GetValueOrDefault(), () =>
         {
             TrySend(type, ad);
             rotation.Advance();
@@ -71,7 +71,7 @@ public class AdService : FeatureService
 
     private void SchedulePolling(AdType type, AdConfig ad)
     {
-        float pollSeconds = Math.Max(MinimumPollSeconds, ad.Interval / PollFraction);
+        float pollSeconds = Math.Max(MinimumPollSeconds, ad.Interval.GetValueOrDefault() / PollFraction);
         AddTimer(pollSeconds, () => TrySend(type, ad), TimerFlags.REPEAT | TimerFlags.STOP_ON_MAPCHANGE);
     }
 
@@ -91,9 +91,9 @@ public class AdService : FeatureService
 
     private void SendDeathAds(CCSPlayerController player)
     {
-        foreach (var ad in _config.Ads.Where(ad => ad.onDead && AdEligibility.CanReach(player, ad)))
+        foreach (var ad in _config.Ads.List.Where(ad => ad.OnDeath && AdEligibility.CanReach(player, ad)))
         {
-            if (ad.DisableInterval)
+            if (!ad.SendAutomatically)
             {
                 _delivery.Send(player, ad);
                 continue;

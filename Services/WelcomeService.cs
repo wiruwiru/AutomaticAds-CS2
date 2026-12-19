@@ -32,12 +32,12 @@ public class WelcomeService : FeatureService
     {
         if (!IsEnabled || player.IsBot || !_welcomedPlayers.Add(player.SteamID)) return;
 
-        foreach (var welcome in _config.Welcome)
+        foreach (var welcome in _config.Welcome.Messages)
         {
-            if (welcome.WelcomeMessage.IsEmpty || !player.CanViewMessage(welcome.ViewFlag, welcome.ExcludeFlag)) continue;
+            if (welcome.Message.IsEmpty || !player.CanViewMessage(welcome.ViewFlag, welcome.ExcludeFlag)) continue;
 
             ulong steamId = player.SteamID;
-            AddTimer(_config.WelcomeDelay, () => SendWelcome(steamId, welcome));
+            AddTimer(_config.Welcome.Delay, () => SendWelcome(steamId, welcome));
         }
     }
 
@@ -45,16 +45,16 @@ public class WelcomeService : FeatureService
 
     protected override void OnDisable() => _welcomedPlayers.Clear();
 
-    private void SendWelcome(ulong steamId, WelcomeConfig welcome)
+    private void SendWelcome(ulong steamId, WelcomeMessageConfig welcome)
     {
         var player = Utilities.GetPlayerFromSteamId(steamId);
         if (!player.IsValidPlayer()) return;
 
-        string message = _formatter.Format(welcome.WelcomeMessage, _playerInfo.CreateContext(player!));
+        string message = _formatter.Format(welcome.Message, _playerInfo.CreateContext(player!));
         if (string.IsNullOrWhiteSpace(message)) return;
 
         _display.Show(player!, message, DisplayRequest.Chat);
-        if (!welcome.DisableSound && !string.IsNullOrWhiteSpace(_config.GlobalPlaySound))
-            _display.PlaySound(player!, _config.GlobalPlaySound);
+        if (welcome.PlaySound && !string.IsNullOrWhiteSpace(_config.Ads.Sound))
+            _display.PlaySound(player!, _config.Ads.Sound);
     }
 }

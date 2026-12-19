@@ -14,21 +14,21 @@ public static class AdEligibility
     {
         return type switch
         {
-            AdType.Spectator => ads.Where(ad => !ad.DisableInterval && ad.onlySpec).ToList(),
-            AdType.OnDead => ads.Where(ad => !ad.DisableInterval && ad.onDead).ToList(),
-            _ => ads.Where(ad => !ad.DisableInterval && !ad.onDead && !ad.onlySpec).ToList()
+            AdType.Spectator => ads.Where(ad => ad.SendAutomatically && ad.OnlySpectators).ToList(),
+            AdType.OnDead => ads.Where(ad => ad.SendAutomatically && ad.OnDeath).ToList(),
+            _ => ads.Where(ad => ad.SendAutomatically && !ad.OnDeath && !ad.OnlySpectators).ToList()
         };
     }
 
     public static bool CanSchedule(AdConfig ad)
     {
-        return !ad.DisableInterval && !ad.Message.IsEmpty && IsMapAndPhaseValid(ad);
+        return ad.SendAutomatically && !ad.Message.IsEmpty && IsMapAndPhaseValid(ad);
     }
 
     public static bool CanReach(CCSPlayerController player, AdConfig ad)
     {
         if (!player.CanViewMessage(ad.ViewFlag, ad.ExcludeFlag)) return false;
-        if (ad.onlySpec && player.Team != CsTeam.Spectator) return false;
+        if (ad.OnlySpectators && player.Team != CsTeam.Spectator) return false;
 
         return IsMapAndPhaseValid(ad);
     }

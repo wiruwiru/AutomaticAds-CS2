@@ -20,7 +20,7 @@ public class MessageFormatter
         _variables = variables;
     }
 
-    public string FormatPrefix() => Compose(_config.ChatPrefix, string.Empty, _variables.GetVariables(_config.ChatPrefix), null);
+    public string FormatPrefix() => Compose(_config.Prefix, string.Empty, _variables.GetVariables(_config.Prefix), null);
 
     public string Format(LocalizedText text, MessageContext context)
     {

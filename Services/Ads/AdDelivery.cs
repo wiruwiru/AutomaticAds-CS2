@@ -44,13 +44,13 @@ public class AdDelivery
 
     private DisplayRequest CreateRequest(AdConfig ad)
     {
-        return new DisplayRequest(ad.DisplayType, ad.onDead);
+        return new DisplayRequest(ad.DisplayType, ad.OnDeath);
     }
 
     private void PlaySound(CCSPlayerController player, AdConfig ad)
     {
-        string sound = ad.PlaySoundName ?? _config.GlobalPlaySound ?? string.Empty;
-        if (ad.DisableSound || string.IsNullOrWhiteSpace(sound)) return;
+        string sound = ad.Sound ?? _config.Ads.Sound;
+        if (!ad.PlaySound || string.IsNullOrWhiteSpace(sound)) return;
 
         _display.PlaySound(player, sound);
     }

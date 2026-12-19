@@ -21,7 +21,7 @@ public class PlayerInfoManager
         _geoIp = geoIp;
     }
 
-    private bool ShouldQueryCountry => _config.EnableJoinLeaveMessages || _config.UseMultiLang;
+    private bool ShouldQueryCountry => _config.JoinLeave.Enabled || _config.Language.Enabled;
 
     public PlayerInfo GetInfo(CCSPlayerController player)
     {
@@ -47,7 +47,7 @@ public class PlayerInfoManager
 
     private string FindLanguage(PlayerInfo info)
     {
-        return _config.UseMultiLang ? LanguageResolver.Resolve(info.CountryCode, _config.DefaultLanguage) : _config.DefaultLanguage;
+        return _config.Language.Enabled ? LanguageResolver.Resolve(info.CountryCode, _config.Language.Default) : _config.Language.Default;
     }
 
     private PlayerInfo CreateInfo(CCSPlayerController player)
@@ -57,7 +57,7 @@ public class PlayerInfoManager
             Name = player.PlayerName ?? string.Empty,
             SteamId = player.SteamID.ToString(),
             IpAddress = player.GetPlayerIpAddress(),
-            CountryCode = _config.DefaultLanguage
+            CountryCode = _config.Language.Default
         };
 
         if (ShouldQueryCountry && !string.IsNullOrEmpty(info.IpAddress)) FillCountry(info);

@@ -4,6 +4,8 @@ public static class Constants
 {
     public const int MaxInterval = 3600;
     public const int MinInterval = 10;
+    public const float MaxDisplayTime = 30;
+    public const float MinDisplayTime = 1;
     public const int MaxPrefixLength = 80;
     public const string DefaultPrefix = "[AutomaticAds]";
     public const string DefaultGlobalSound = "ui/panorama/popup_reveal_01";

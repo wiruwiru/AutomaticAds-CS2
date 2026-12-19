@@ -74,7 +74,7 @@ public class CenterHtmlService : FeatureService
 
     private void RedrawOrExpire(CCSPlayerController player, ActiveCenterHtml message, DateTime now)
     {
-        if ((now - message.StartedAt).TotalSeconds >= _config.centerHtmlDisplayTime)
+        if ((now - message.StartedAt).TotalSeconds >= _config.CenterHtml.DisplayTime)
         {
             _expiredSlots.Add(player.Slot);
             return;

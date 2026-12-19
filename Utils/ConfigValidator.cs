@@ -4,27 +4,20 @@ namespace AutomaticAds.Utils;
 
 public static class ConfigValidator
 {
-    private const float DefaultCenterHtmlDisplayTime = 5.0f;
-
     public static void ValidateConfig(BaseConfig config)
     {
-        config.GlobalInterval = ClampInterval(config.GlobalInterval);
-        foreach (var ad in config.Ads)
+        config.Ads.Interval = ClampInterval(config.Ads.Interval);
+        foreach (var ad in config.Ads.List)
         {
-            ValidateAd(ad, config.GlobalInterval);
+            ad.Interval = ClampInterval(ad.Interval ?? config.Ads.Interval);
+            ad.Commands = ad.Commands?.Distinct().ToList();
         }
 
-        if (config.ChatPrefix.Length > Constants.MaxPrefixLength) config.ChatPrefix = Constants.DefaultPrefix;
-        if (string.IsNullOrWhiteSpace(config.GlobalPlaySound)) config.GlobalPlaySound = string.Empty;
-        if (config.centerHtmlDisplayTime <= 0) config.centerHtmlDisplayTime = DefaultCenterHtmlDisplayTime;
-    }
-
-    private static void ValidateAd(AdConfig ad, float globalInterval)
-    {
-        if (ad.IntervalRaw.HasValue) ad.IntervalRaw = ClampInterval(ad.IntervalRaw.Value);
-        ad.Interval = ad.GetEffectiveInterval(globalInterval);
-        ad.TriggerAd = ad.TriggerAd?.Distinct().ToList();
+        config.CenterHtml.DisplayTime = ClampDisplayTime(config.CenterHtml.DisplayTime);
+        if (config.Prefix.Length > Constants.MaxPrefixLength) config.Prefix = Constants.DefaultPrefix;
     }
 
     private static float ClampInterval(float interval) => Math.Clamp(interval, Constants.MinInterval, Constants.MaxInterval);
+
+    private static float ClampDisplayTime(float seconds) => Math.Clamp(seconds, Constants.MinDisplayTime, Constants.MaxDisplayTime);
 }

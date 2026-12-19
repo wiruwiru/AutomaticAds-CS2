@@ -21,9 +21,9 @@ public class TriggerAdCommands
 
     public void Register()
     {
-        foreach (var ad in _config.Ads.Where(ad => ad.TriggerAd?.Count > 0))
+        foreach (var ad in _config.Ads.List.Where(ad => ad.Commands?.Count > 0))
         {
-            foreach (string command in ad.TriggerAd!)
+            foreach (string command in ad.Commands!)
             {
                 _plugin.AddCommand(command, $"Sends the advertisement '{command}' to the user using the command.",
                     (player, _) => SendTo(player, ad));

@@ -21,26 +21,23 @@ public class JoinLeaveService : FeatureService
         _broadcaster = broadcaster;
     }
 
-    // NOTE: v1 accepted a list of join/leave messages but only ever used the first entry
-    private JoinLeaveConfig? Messages => _config.JoinLeave.FirstOrDefault();
-
     public void OnPlayerConnected(CCSPlayerController player)
     {
-        var messages = Messages;
-        if (!IsEnabled || messages == null || messages.JoinMessage.IsEmpty) return;
+        var joinMessage = _config.JoinLeave.JoinMessage;
+        if (!IsEnabled || joinMessage.IsEmpty) return;
 
-        RunGuarded(() => _broadcaster.Broadcast(messages.JoinMessage, _playerInfo.GetInfo(player), null));
+        RunGuarded(() => _broadcaster.Broadcast(joinMessage, _playerInfo.GetInfo(player), null));
     }
 
     public void OnPlayerDisconnected(CCSPlayerController player)
     {
-        var messages = Messages;
-        if (!IsEnabled || messages == null || messages.LeaveMessage.IsEmpty) return;
+        var leaveMessage = _config.JoinLeave.LeaveMessage;
+        if (!IsEnabled || leaveMessage.IsEmpty) return;
 
         var subject = _playerInfo.GetInfo(player);
         ulong steamId = player.SteamID;
         // NOTE: Deferred so the leaving player is no longer counted in {players}
-        Server.NextFrame(() => RunGuarded(() => _broadcaster.Broadcast(messages.LeaveMessage, subject, steamId)));
+        Server.NextFrame(() => RunGuarded(() => _broadcaster.Broadcast(leaveMessage, subject, steamId)));
     }
 
     public void SuppressDefaultDisconnectMessage(GameEventInfo info)

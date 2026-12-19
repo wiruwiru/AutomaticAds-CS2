@@ -71,8 +71,8 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     {
         _centerHtml.Enable();
         _adService.Enable();
-        if (Config.EnableWelcomeMessage) _welcomeService.Enable();
-        if (Config.EnableJoinLeaveMessages) _joinLeaveService.Enable();
+        if (Config.Welcome.Enabled) _welcomeService.Enable();
+        if (Config.JoinLeave.Enabled) _joinLeaveService.Enable();
     }
 
     private void RegisterListeners()

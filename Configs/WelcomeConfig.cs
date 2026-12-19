@@ -6,18 +6,18 @@ namespace AutomaticAds.Configs;
 
 public class WelcomeConfig
 {
-    [JsonPropertyName("WelcomeMessage")]
-    public LocalizedText WelcomeMessage { get; set; } = LocalizedText.FromText(string.Empty);
+    [JsonPropertyName("Enabled")]
+    public bool Enabled { get; set; } = true;
 
-    [JsonPropertyName("viewFlag")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ViewFlag { get; set; } = null;
+    [JsonPropertyName("Delay")]
+    public float Delay { get; set; } = 3.0f;
 
-    [JsonPropertyName("excludeFlag")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ExcludeFlag { get; set; } = null;
-
-    [JsonPropertyName("disableSound")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool DisableSound { get; set; } = false;
+    [JsonPropertyName("Messages")]
+    public List<WelcomeMessageConfig> Messages { get; set; } =
+    [
+        new WelcomeMessageConfig
+        {
+            Message = LocalizedText.FromText("{prefix} {Blue}Welcome to the server {playername}! {Red}Playing on {map} with {players}/{maxplayers} players.")
+        }
+    ];
 }
