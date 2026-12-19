@@ -32,20 +32,13 @@ public class ReloadCommand
         if (player == null) return;
 
         string prefix = _formatter.FormatPrefix();
-        if (!new RequiresPermissions(Utils.Constants.RootPermission).CanExecuteCommand(player))
+        if (!AdminManager.PlayerHasPermissions(player, Utils.Constants.RootPermission))
         {
             _display.Show(player, $"{prefix} {_plugin.Localizer["NoPermissions"]}", DisplayRequest.Chat);
             return;
         }
 
-        try
-        {
-            Server.ExecuteCommand($"css_plugins reload {_plugin.ModuleName}");
-            commandInfo.ReplyToCommand($"{prefix} {_plugin.Localizer["Reloaded"]}");
-        }
-        catch (Exception exception)
-        {
-            commandInfo.ReplyToCommand($"{prefix} {_plugin.Localizer["FailedToReload"]}: {exception.Message}");
-        }
+        Server.ExecuteCommand($"css_plugins reload {_plugin.ModuleName}");
+        commandInfo.ReplyToCommand($"{prefix} {_plugin.Localizer["Reloaded"]}");
     }
 }

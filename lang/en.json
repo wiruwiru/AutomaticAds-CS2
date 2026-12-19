@@ -1,6 +1,4 @@
 {
   "NoPermissions": "You do not have permission to execute this command.",
-  "Reloaded": "Plugin has been reloaded",
-  "FailedToReload": "Failed to reload plugin",
-  "Unknown": "Uknown"
+  "Reloaded": "Plugin has been reloaded"
 }
