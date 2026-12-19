@@ -1,3 +1,4 @@
+using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 
 using AutomaticAds.Configs;
@@ -35,7 +36,8 @@ public class WelcomeService : FeatureService
         {
             if (welcome.WelcomeMessage.IsEmpty || !player.CanViewMessage(welcome.ViewFlag, welcome.ExcludeFlag)) continue;
 
-            AddTimer(_config.WelcomeDelay, () => SendWelcome(player, welcome));
+            ulong steamId = player.SteamID;
+            AddTimer(_config.WelcomeDelay, () => SendWelcome(steamId, welcome));
         }
     }
 
@@ -47,15 +49,16 @@ public class WelcomeService : FeatureService
 
     protected override void OnDisable() => _welcomedPlayers.Clear();
 
-    private void SendWelcome(CCSPlayerController player, WelcomeConfig welcome)
+    private void SendWelcome(ulong steamId, WelcomeConfig welcome)
     {
+        var player = Utilities.GetPlayerFromSteamId(steamId);
         if (!player.IsValidPlayer()) return;
 
-        string message = _formatter.Format(welcome.WelcomeMessage, _playerInfo.CreateContext(player));
+        string message = _formatter.Format(welcome.WelcomeMessage, _playerInfo.CreateContext(player!));
         if (string.IsNullOrWhiteSpace(message)) return;
 
-        _display.Show(player, message, DisplayRequest.Chat);
+        _display.Show(player!, message, DisplayRequest.Chat);
         if (!welcome.DisableSound && !string.IsNullOrWhiteSpace(_config.GlobalPlaySound))
-            _display.PlaySound(player, _config.GlobalPlaySound);
+            _display.PlaySound(player!, _config.GlobalPlaySound);
     }
 }
