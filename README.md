@@ -2,7 +2,7 @@
 This plugin allows you to schedule and display announcements in the chat at customizable intervals. Each announcement is accompanied by a brief sound effect to capture players' attention seamlessly.
 
 > [!WARNING]
-> AutomaticAds 2.0.0 does not read configs from 1.x. Before updating, back up `AutomaticAds.json`, delete it so the plugin creates a new one, and copy your messages into it. The `Screen` display type was removed.
+> **Updating from 1.x?** AutomaticAds 2.0.0 uses a new config format and will not load with a 1.x `AutomaticAds.json`. Back up your config, delete it so the plugin creates a new one, and copy your messages over following [Moving from 1.x](docs/getting-started.md#moving-from-1x). 2.0.0 also needs CounterStrikeSharp 1.0.381 or newer with a matching Metamod, uses CounterStrikeSharp's color names (`{LightRed}` instead of `{LIGHT_RED}`) and no longer has the `Screen` display type.
 
 https://github.com/user-attachments/assets/aae16cc4-7c67-477a-8c89-437d5c035211
 
