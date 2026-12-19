@@ -33,7 +33,6 @@ https://github.com/user-attachments/assets/aae16cc4-7c67-477a-8c89-437d5c035211
 
 ## More
 - **[🤝 Contributing](CONTRIBUTING.md)** - Guidelines for contributing to the project
-- **[📝 TO-DO](TODO.md)** - Upcoming tasks and features
 - **Support** - Report issues or ask for features on [GitHub Issues](https://github.com/wiruwiru/AutomaticAds-CS2/issues)
 
 ## Acknowledgments
