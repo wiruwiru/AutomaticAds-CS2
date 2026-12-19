@@ -6,7 +6,14 @@
 	z-index: 99999;
 }
 
-/* No flow-children: both cards overlap in the same spot, one in front of the other */
+.AutomaticAdsRoot
+{
+	width: 100%;
+	height: 100%;
+	overflow: noclip;
+}
+
+/* One stack per position. No flow-children: its two cards overlap, one in front of the other */
 .AutomaticAdsStack
 {
 	width: 320px;
@@ -88,7 +95,7 @@
 	background-color: #ffffff1f;
 }
 
-.AutomaticAdsStack.has-progress .AutomaticAdsBarTrack
+.AutomaticAdsRoot.has-progress .AutomaticAdsBarTrack
 {
 	visibility: visible;
 }
@@ -109,123 +116,123 @@
 }
 
 /* Themes */
-.AutomaticAdsStack.theme-dark .AutomaticAdsCard
+.AutomaticAdsRoot.theme-dark .AutomaticAdsCard
 {
 	background-color: gradient( linear, 0% 0%, 0% 100%, from( #12171ef2 ), to( #0b0f14f7 ) );
 }
 
-.AutomaticAdsStack.theme-dark .AutomaticAdsMessage
+.AutomaticAdsRoot.theme-dark .AutomaticAdsMessage
 {
 	color: #d7dce2;
 }
 
-.AutomaticAdsStack.theme-light .AutomaticAdsCard
+.AutomaticAdsRoot.theme-light .AutomaticAdsCard
 {
 	background-color: gradient( linear, 0% 0%, 0% 100%, from( #f4f6f8f2 ), to( #e3e7ebf7 ) );
 }
 
-.AutomaticAdsStack.theme-light .AutomaticAdsMessage
+.AutomaticAdsRoot.theme-light .AutomaticAdsMessage
 {
 	color: #1c2128;
 }
 
 /* Accents */
-.AutomaticAdsStack.accent-blue .AutomaticAdsCard
+.AutomaticAdsRoot.accent-blue .AutomaticAdsCard
 {
 	border-left-color: #56a0dd;
 }
 
-.AutomaticAdsStack.accent-blue .AutomaticAdsTitle
+.AutomaticAdsRoot.accent-blue .AutomaticAdsTitle
 {
 	color: #56a0dd;
 }
 
-.AutomaticAdsStack.accent-blue .AutomaticAdsBar
+.AutomaticAdsRoot.accent-blue .AutomaticAdsBar
 {
 	background-color: #56a0dd;
 }
 
-.AutomaticAdsStack.accent-green .AutomaticAdsCard
+.AutomaticAdsRoot.accent-green .AutomaticAdsCard
 {
 	border-left-color: #9ccf4f;
 }
 
-.AutomaticAdsStack.accent-green .AutomaticAdsTitle
+.AutomaticAdsRoot.accent-green .AutomaticAdsTitle
 {
 	color: #9ccf4f;
 }
 
-.AutomaticAdsStack.accent-green .AutomaticAdsBar
+.AutomaticAdsRoot.accent-green .AutomaticAdsBar
 {
 	background-color: #9ccf4f;
 }
 
-.AutomaticAdsStack.accent-red .AutomaticAdsCard
+.AutomaticAdsRoot.accent-red .AutomaticAdsCard
 {
 	border-left-color: #e0432f;
 }
 
-.AutomaticAdsStack.accent-red .AutomaticAdsTitle
+.AutomaticAdsRoot.accent-red .AutomaticAdsTitle
 {
 	color: #e0432f;
 }
 
-.AutomaticAdsStack.accent-red .AutomaticAdsBar
+.AutomaticAdsRoot.accent-red .AutomaticAdsBar
 {
 	background-color: #e0432f;
 }
 
-.AutomaticAdsStack.accent-gold .AutomaticAdsCard
+.AutomaticAdsRoot.accent-gold .AutomaticAdsCard
 {
 	border-left-color: #f0a531;
 }
 
-.AutomaticAdsStack.accent-gold .AutomaticAdsTitle
+.AutomaticAdsRoot.accent-gold .AutomaticAdsTitle
 {
 	color: #f0a531;
 }
 
-.AutomaticAdsStack.accent-gold .AutomaticAdsBar
+.AutomaticAdsRoot.accent-gold .AutomaticAdsBar
 {
 	background-color: #f0a531;
 }
 
-.AutomaticAdsStack.accent-purple .AutomaticAdsCard
+.AutomaticAdsRoot.accent-purple .AutomaticAdsCard
 {
 	border-left-color: #a77bdb;
 }
 
-.AutomaticAdsStack.accent-purple .AutomaticAdsTitle
+.AutomaticAdsRoot.accent-purple .AutomaticAdsTitle
 {
 	color: #a77bdb;
 }
 
-.AutomaticAdsStack.accent-purple .AutomaticAdsBar
+.AutomaticAdsRoot.accent-purple .AutomaticAdsBar
 {
 	background-color: #a77bdb;
 }
 
-.AutomaticAdsStack.accent-white .AutomaticAdsCard
+.AutomaticAdsRoot.accent-white .AutomaticAdsCard
 {
 	border-left-color: #e8ecf0;
 }
 
-.AutomaticAdsStack.accent-white .AutomaticAdsTitle
+.AutomaticAdsRoot.accent-white .AutomaticAdsTitle
 {
 	color: #e8ecf0;
 }
 
-.AutomaticAdsStack.accent-white .AutomaticAdsBar
+.AutomaticAdsRoot.accent-white .AutomaticAdsBar
 {
 	background-color: #e8ecf0;
 }
 
 /* Sizes */
-.AutomaticAdsStack.size-small { ui-scale: 85%; }
+.AutomaticAdsRoot.size-small .AutomaticAdsStack { ui-scale: 85%; }
 
-.AutomaticAdsStack.size-medium { ui-scale: 100%; }
+.AutomaticAdsRoot.size-medium .AutomaticAdsStack { ui-scale: 100%; }
 
-.AutomaticAdsStack.size-large { ui-scale: 125%; }
+.AutomaticAdsRoot.size-large .AutomaticAdsStack { ui-scale: 125%; }
 
 /* Positions */
 .AutomaticAdsStack.pos-top-left { horizontal-align: left; vertical-align: top; }

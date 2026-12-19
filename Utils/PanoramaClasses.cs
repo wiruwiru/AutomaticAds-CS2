@@ -13,8 +13,6 @@ public static class PanoramaClasses
     public const string HasProgress = "has-progress";
     public const int ProgressSteps = 20;
 
-    public static string ForPosition(PanoramaPosition position) => $"pos-{ToKebabCase(position.ToString())}";
-
     public static string ForTheme(PanoramaTheme theme) => $"theme-{ToKebabCase(theme.ToString())}";
 
     public static string ForAccent(PanoramaAccent accent) => $"accent-{ToKebabCase(accent.ToString())}";

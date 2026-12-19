@@ -11,19 +11,18 @@ namespace AutomaticAds.Services.Panorama;
 
 public sealed class PanoramaLayout
 {
-    public const string StackPanelId = "AutomaticAdsStack";
+    public const string RootPanelId = "AutomaticAdsRoot";
 
-    public static readonly PanoramaCard[] Cards =
-    [
-        new("AutomaticAdsCardA", "title_a", "message_a"),
-        new("AutomaticAdsCardB", "title_b", "message_b")
-    ];
+    private static readonly Dictionary<PanoramaPosition, PanoramaCard[]> _cardsByPosition =
+        Enum.GetValues<PanoramaPosition>().ToDictionary(position => position, CreateCards);
 
     private const string DesignerName = "custom_hud_layout";
     // NOTE: Not verified in game yet; change only this line if the client fails to load the layout
     private const string LayoutPath = "panorama/layout/custom_game/automaticads/notify.vxml_c";
 
     private uint? _handle;
+
+    public static PanoramaCard[] CardsFor(PanoramaPosition position) => _cardsByPosition[position];
 
     public CCSCustomHudLayout? Find()
     {
@@ -53,11 +52,22 @@ public sealed class PanoramaLayout
         _handle = null;
     }
 
+    private static PanoramaCard[] CreateCards(PanoramaPosition position)
+    {
+        return [CreateCard(position, 'A'), CreateCard(position, 'B')];
+    }
+
+    private static PanoramaCard CreateCard(PanoramaPosition position, char letter)
+    {
+        string suffix = $"{position.ToString().ToLowerInvariant()}_{char.ToLowerInvariant(letter)}";
+        return new PanoramaCard($"AutomaticAds{position}{letter}", $"title_{suffix}", $"message_{suffix}");
+    }
+
     private static void ApplyLook(CCSCustomHudLayout layout, PanoramaConfig config)
     {
-        layout.SetHasClass(StackPanelId, PanoramaClasses.ForTheme(config.Theme), true);
-        layout.SetHasClass(StackPanelId, PanoramaClasses.ForAccent(config.Accent), true);
-        layout.SetHasClass(StackPanelId, PanoramaClasses.ForSize(config.Size), true);
-        layout.SetHasClass(StackPanelId, PanoramaClasses.HasProgress, config.ShowProgressBar);
+        layout.SetHasClass(RootPanelId, PanoramaClasses.ForTheme(config.Theme), true);
+        layout.SetHasClass(RootPanelId, PanoramaClasses.ForAccent(config.Accent), true);
+        layout.SetHasClass(RootPanelId, PanoramaClasses.ForSize(config.Size), true);
+        layout.SetHasClass(RootPanelId, PanoramaClasses.HasProgress, config.ShowProgressBar);
     }
 }

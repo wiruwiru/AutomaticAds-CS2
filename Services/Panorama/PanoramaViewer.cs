@@ -3,7 +3,7 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Panorama;
 
-public sealed class PanoramaViewer
+public sealed class PanoramaViewer(PanoramaPosition position)
 {
     public const int MaxWaiting = 3;
     private const int CardCount = 2;
@@ -11,21 +11,20 @@ public sealed class PanoramaViewer
     private readonly Queue<PanoramaNotification> _waiting = new();
     private readonly int[] _progressSteps = new int[CardCount];
 
+    public PanoramaPosition Position { get; } = position;
     public bool IsShowing { get; private set; }
     public bool IsBackShown { get; private set; }
     public int FrontCard { get; private set; }
     public int BackCard => 1 - FrontCard;
     public int Generation { get; private set; }
-    public string? PositionClass { get; private set; }
     public float BackReadyAt { get; private set; }
     public int WaitingCount => _waiting.Count;
     public PanoramaNotification? NextWaiting => _waiting.Count > 0 ? _waiting.Peek() : null;
 
-    public int StartFront(string positionClass)
+    public int StartFront()
     {
         IsShowing = true;
         Generation++;
-        PositionClass = positionClass;
         return Generation;
     }
 

@@ -9,7 +9,7 @@ public static class PanoramaCards
 {
     public static void Fill(PanoramaTarget target, int card, PanoramaNotification notification)
     {
-        var panel = PanoramaLayout.Cards[card];
+        var panel = CardOf(target, card);
         target.Layout.SetDialogVariableStringForPlayer(target.Player, panel.PanelId, panel.TitleVariable, notification.Title);
         target.Layout.SetDialogVariableStringForPlayer(target.Player, panel.PanelId, panel.MessageVariable, notification.Message);
 
@@ -23,7 +23,7 @@ public static class PanoramaCards
 
     public static void MakeFront(PanoramaTarget target, int card)
     {
-        string panelId = PanoramaLayout.Cards[card].PanelId;
+        string panelId = CardOf(target, card).PanelId;
         RemoveClass(target, panelId, PanoramaClasses.Back);
         AddClass(target, panelId, PanoramaClasses.Front);
         AddClass(target, panelId, PanoramaClasses.Open);
@@ -31,7 +31,7 @@ public static class PanoramaCards
 
     public static void MakeBack(PanoramaTarget target, int card)
     {
-        string panelId = PanoramaLayout.Cards[card].PanelId;
+        string panelId = CardOf(target, card).PanelId;
         RemoveClass(target, panelId, PanoramaClasses.Front);
         AddClass(target, panelId, PanoramaClasses.Back);
         AddClass(target, panelId, PanoramaClasses.Open);
@@ -39,46 +39,36 @@ public static class PanoramaCards
 
     public static void Close(PanoramaTarget target, int card)
     {
-        RemoveClass(target, PanoramaLayout.Cards[card].PanelId, PanoramaClasses.Open);
+        RemoveClass(target, CardOf(target, card).PanelId, PanoramaClasses.Open);
     }
 
     public static int StepFront(PanoramaTarget target)
     {
         int card = target.Viewer.FrontCard;
-        string panelId = PanoramaLayout.Cards[card].PanelId;
+        string panelId = CardOf(target, card).PanelId;
         RemoveClass(target, panelId, PanoramaClasses.ForProgress(target.Viewer.ProgressStepOf(card)));
         int step = target.Viewer.StepDown();
         AddClass(target, panelId, PanoramaClasses.ForProgress(step));
         return step;
     }
 
-    public static void MoveTo(PanoramaTarget target, string positionClass)
-    {
-        string? previous = target.Viewer.PositionClass;
-        if (previous != null) RemoveClass(target, PanoramaLayout.StackPanelId, previous);
-        AddClass(target, PanoramaLayout.StackPanelId, positionClass);
-    }
-
     public static void Clear(PanoramaTarget target)
     {
-        for (int card = 0; card < PanoramaLayout.Cards.Length; card++)
-        {
-            ClearCard(target, card);
-        }
-
-        string? position = target.Viewer.PositionClass;
-        if (position != null) RemoveClass(target, PanoramaLayout.StackPanelId, position);
+        ClearCard(target, target.Viewer.FrontCard);
+        ClearCard(target, target.Viewer.BackCard);
     }
 
     private static void ClearCard(PanoramaTarget target, int card)
     {
-        string panelId = PanoramaLayout.Cards[card].PanelId;
+        string panelId = CardOf(target, card).PanelId;
         RemoveClass(target, panelId, PanoramaClasses.Open);
         RemoveClass(target, panelId, PanoramaClasses.Front);
         RemoveClass(target, panelId, PanoramaClasses.Back);
         RemoveClass(target, panelId, PanoramaClasses.HasTitle);
         RemoveClass(target, panelId, PanoramaClasses.ForProgress(target.Viewer.ProgressStepOf(card)));
     }
+
+    private static PanoramaCard CardOf(PanoramaTarget target, int card) => PanoramaLayout.CardsFor(target.Viewer.Position)[card];
 
     private static void AddClass(PanoramaTarget target, string panelId, string className)
     {

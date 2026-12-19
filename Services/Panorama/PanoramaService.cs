@@ -16,7 +16,7 @@ public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureServ
 
     private readonly BaseConfig _config = config;
     private readonly PanoramaLayout _layout = new();
-    private readonly Dictionary<int, PanoramaViewer> _viewers = [];
+    private readonly Dictionary<(int Slot, PanoramaPosition Position), PanoramaViewer> _viewers = [];
 
     public void Show(CCSPlayerController player, PanoramaNotification notification)
     {
@@ -34,10 +34,13 @@ public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureServ
 
     public void Hide(CCSPlayerController player)
     {
-        if (!_viewers.Remove(player.Slot, out var viewer)) return;
-
         var layout = _layout.Find();
-        if (layout != null) PanoramaCards.Clear(new PanoramaTarget(layout, player, viewer));
+        foreach (var position in Enum.GetValues<PanoramaPosition>())
+        {
+            if (!_viewers.Remove((player.Slot, position), out var viewer) || layout == null) continue;
+
+            PanoramaCards.Clear(new PanoramaTarget(layout, player, viewer));
+        }
     }
 
     public void Reset()
@@ -54,7 +57,7 @@ public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureServ
 
     private void Accept(CCSPlayerController player, PanoramaNotification notification)
     {
-        var viewer = FindOrCreateViewer(player.Slot);
+        var viewer = FindOrCreateViewer(player.Slot, notification.Position);
         if (viewer.IsShowing)
         {
             Enqueue(player.Slot, viewer, notification);
@@ -74,27 +77,25 @@ public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureServ
 
     private void StartFront(PanoramaTarget target, PanoramaNotification notification)
     {
-        string positionClass = PanoramaClasses.ForPosition(notification.Position);
-        PanoramaCards.MoveTo(target, positionClass);
         PanoramaCards.MakeFront(target, target.Viewer.FrontCard);
 
-        int generation = target.Viewer.StartFront(positionClass);
-        ScheduleStep(target.Player.Slot, generation, notification.DisplayTime / PanoramaClasses.ProgressSteps);
+        var step = new PanoramaStep(target.Player.Slot, target.Viewer.Position, target.Viewer.StartFront());
+        ScheduleStep(step, notification.DisplayTime / PanoramaClasses.ProgressSteps);
     }
 
-    private void ScheduleStep(int slot, int generation, float stepSeconds)
+    private void ScheduleStep(PanoramaStep step, float stepSeconds)
     {
-        AddTimer(stepSeconds, () => StepProgress(slot, generation, stepSeconds));
+        AddTimer(stepSeconds, () => StepProgress(step, stepSeconds));
     }
 
-    private void StepProgress(int slot, int generation, float stepSeconds)
+    private void StepProgress(PanoramaStep step, float stepSeconds)
     {
-        var target = FindTarget(slot);
-        if (target == null || !target.Viewer.IsCurrent(generation)) return;
+        var target = FindTarget(step.Slot, step.Position);
+        if (target == null || !target.Viewer.IsCurrent(step.Generation)) return;
 
         if (PanoramaCards.StepFront(target) > 0)
         {
-            ScheduleStep(slot, generation, stepSeconds);
+            ScheduleStep(step, stepSeconds);
             return;
         }
 
@@ -118,12 +119,12 @@ public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureServ
     private void ScheduleBack(int slot, PanoramaViewer viewer)
     {
         float delay = Math.Max(MinTimerSeconds, viewer.BackReadyAt - Server.CurrentTime);
-        AddTimer(delay, () => ShowBack(slot));
+        AddTimer(delay, () => ShowBack(slot, viewer.Position));
     }
 
-    private void ShowBack(int slot)
+    private void ShowBack(int slot, PanoramaPosition position)
     {
-        var target = FindTarget(slot);
+        var target = FindTarget(slot, position);
         if (target == null) return;
 
         var viewer = target.Viewer;
@@ -140,9 +141,9 @@ public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureServ
         viewer.MarkBackShown();
     }
 
-    private PanoramaTarget? FindTarget(int slot)
+    private PanoramaTarget? FindTarget(int slot, PanoramaPosition position)
     {
-        if (!_viewers.TryGetValue(slot, out var viewer)) return null;
+        if (!_viewers.TryGetValue((slot, position), out var viewer)) return null;
 
         var player = Utilities.GetPlayerFromSlot(slot);
         var layout = _layout.Find();
@@ -151,12 +152,12 @@ public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureServ
         return new PanoramaTarget(layout, player!, viewer);
     }
 
-    private PanoramaViewer FindOrCreateViewer(int slot)
+    private PanoramaViewer FindOrCreateViewer(int slot, PanoramaPosition position)
     {
-        if (_viewers.TryGetValue(slot, out var viewer)) return viewer;
+        if (_viewers.TryGetValue((slot, position), out var viewer)) return viewer;
 
-        viewer = new PanoramaViewer();
-        _viewers[slot] = viewer;
+        viewer = new PanoramaViewer(position);
+        _viewers[(slot, position)] = viewer;
         return viewer;
     }
 }
