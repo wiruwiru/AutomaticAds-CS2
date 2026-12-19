@@ -1,12 +1,13 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
-using CounterStrikeSharp.API.Modules.Admin;
 
+using AutomaticAds.Commands.Admin;
+using AutomaticAds.Commands.Player;
 using AutomaticAds.Configs;
 using AutomaticAds.Managers;
-using AutomaticAds.Models;
 using AutomaticAds.Services;
+using AutomaticAds.Services.Ads;
 using AutomaticAds.Services.Display;
 using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
@@ -25,6 +26,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private readonly MapStateManager _mapState = new();
     private AdService? _adService;
+    private AdDelivery? _adDelivery;
     private WelcomeService? _welcomeService;
     private JoinLeaveService? _joinLeaveService;
     private CenterHtmlService? _centerHtml;
@@ -66,12 +68,14 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         _screenText = new ScreenTextService(Config, this);
         _display = new MessageDisplay(_centerHtml, _screenText);
 
-        _adService = new AdService(Config, _messageFormatter, _timerManager, _playerInfo, _display, _mapState);
+        _adDelivery = new AdDelivery(Config, _messageFormatter, _playerInfo, _display);
+        _adService = new AdService(Config, new AdEligibility(_mapState), _adDelivery, this);
         _welcomeService = new WelcomeService(Config, _messageFormatter, _timerManager, _playerInfo, _display);
         _joinLeaveService = new JoinLeaveService(Config, _messageFormatter, _playerInfo, _timerManager);
 
         _centerHtml.Enable();
         _screenText.Enable();
+        _adService.Enable();
     }
 
     private void RegisterEventHandlers()
@@ -91,67 +95,11 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private void RegisterCommands()
     {
-        RegisterReloadCommand();
-        RegisterTriggerCommands();
+        new ReloadCommand(this, _messageFormatter!, _display!).Register();
+        new TriggerAdCommands(this, Config, _adDelivery!).Register();
     }
 
-    private void RegisterReloadCommand()
-    {
-        AddCommand("ads_reload", "Reloads the AutomaticAds plugin configuration.", (player, commandInfo) =>
-        {
-            if (player == null) return;
-
-            if (!new RequiresPermissions(Utils.Constants.RootPermission).CanExecuteCommand(player))
-            {
-                _display!.Show(player, $"{_messageFormatter!.FormatPrefix()} {Localizer["NoPermissions"]}", DisplayRequest.Chat);
-                return;
-            }
-
-            try
-            {
-                Server.ExecuteCommand($"css_plugins reload {ModuleName}");
-                commandInfo.ReplyToCommand($"{_messageFormatter!.FormatPrefix()} {Localizer["Reloaded"]}");
-            }
-            catch (Exception exception)
-            {
-                commandInfo.ReplyToCommand($"{_messageFormatter!.FormatPrefix()} {Localizer["FailedToReload"]}: {exception.Message}");
-            }
-        });
-    }
-
-    private void RegisterTriggerCommands()
-    {
-        foreach (var ad in Config.Ads.Where(ad => ad.TriggerAd?.Any() == true))
-        {
-            foreach (var command in ad.TriggerAd!)
-            {
-                AddCommand(command, $"Sends the advertisement '{command}' to the user using the command.",
-                    (player, commandInfo) => HandleTriggerCommand(player, ad));
-            }
-        }
-    }
-
-    private void HandleTriggerCommand(CCSPlayerController? player, AdConfig ad)
-    {
-        if (!player.IsValidPlayer()) return;
-
-        Server.NextFrame(() =>
-        {
-            string formattedMessage = _messageFormatter!.Format(ad.Message, _playerInfo!.CreateContext(player!));
-            if (string.IsNullOrWhiteSpace(formattedMessage)) return;
-
-            var request = new DisplayRequest(ad.DisplayType, ad.GetEffectivePositionX(Config.GlobalPositionX), ad.GetEffectivePositionY(Config.GlobalPositionY), ad.onDead);
-            _display!.Show(player!, formattedMessage, request);
-
-            string soundToPlay = ad.PlaySoundName ?? Config.GlobalPlaySound ?? string.Empty;
-            if (!ad.DisableSound && !string.IsNullOrWhiteSpace(soundToPlay))
-            {
-                _display.PlaySound(player!, soundToPlay);
-            }
-        });
-    }
-
-    private void OnMapStart(string mapName) => _adService?.StartAdvertising();
+    private void OnMapStart(string mapName) => _adService?.OnMapStart();
 
     private void OnMapEnd()
     {
@@ -199,7 +147,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     private HookResult OnPlayerDeathPre(EventPlayerDeath @event, GameEventInfo info)
     {
         var player = @event.Userid;
-        if (player.IsValidPlayer()) _adService?.SendOnDeadAds(player);
+        if (player.IsValidPlayer()) _adService?.OnPlayerDeath(player!);
         return HookResult.Continue;
     }
 
@@ -220,6 +168,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     public override void Unload(bool hotReload)
     {
         _timerManager?.KillAllTimers();
+        _adService?.Disable();
         _centerHtml?.Disable();
         _screenText?.Disable();
         _playerInfo?.ForgetAll();
