@@ -387,21 +387,21 @@ public class MessageFormatter
             int players = 0;
             int maxPlayers = 0;
 
-            var ipCvar = ConVar.Find("ip");
-            var portCvar = ConVar.Find("hostport");
-            var hostnameCvar = ConVar.Find("hostname");
+            var ipCvar = ConVar<string>.Find("ip");
+            var portCvar = ConVar<int>.Find("hostport");
+            var hostnameCvar = ConVar<string>.Find("hostname");
 
             if (ipCvar != null && portCvar != null)
             {
-                string serverIp = ipCvar.StringValue ?? "Unknown";
-                int serverPort = portCvar.GetPrimitiveValue<int>();
+                string serverIp = ipCvar.ValueAsString ?? "Unknown";
+                string serverPort = portCvar.ValueAsString;
                 ip = $"{serverIp}:{serverPort}";
-                port = serverPort.ToString();
+                port = serverPort;
             }
 
             if (hostnameCvar != null)
             {
-                hostname = hostnameCvar.StringValue ?? "Unknown";
+                hostname = hostnameCvar.ValueAsString ?? "Unknown";
             }
 
             players = Utilities.GetPlayers().Count(p => p.IsValid && !p.IsBot && !p.IsHLTV);
