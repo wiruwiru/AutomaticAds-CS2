@@ -1,6 +1,6 @@
 # Messages
 
-[← Back to README](../README.md) · [Getting Started](getting-started.md) · [Configuration](configuration.md) · **Messages** · [Examples](examples.md)
+[← Back to README](../README.md) · [Getting Started](getting-started.md) · [Configuration](configuration.md) · **Messages** · [Panorama](panorama.md) · [Examples](examples.md)
 
 Everything about writing the text of your ads, welcome and join/leave messages.
 
@@ -15,8 +15,7 @@ Write a variable inside your message and the plugin replaces it with the real va
 
 | Variable | Replaced with | Example |
 |---|---|---|
-| `{prefix}` | Your `ChatPrefix` | `[AutomaticAds]` |
-| `{playername}` | Name of the player who sees the message | `Player` |
+| `{prefix}` | Your `Prefix` | `[AutomaticAds]` |
 | `{hostname}` | Server name | `My CS2 Server` |
 | `{ip}` | Server IP and port | `192.168.1.100:27015` |
 | `{port}` | Server port | `27015` |
@@ -28,10 +27,11 @@ Write a variable inside your message and the plugin replaces it with the real va
 | `{admincount}` | Admins online (players with `AdminFlag`) | `2` |
 | `{adminnames}` | Names of the admins online | `Admin1, Admin2` |
 
-Only in join and leave messages:
+Player variables describe the player who sees the message. In join and leave messages they describe the player who joins or leaves.
 
 | Variable | Replaced with | Example |
 |---|---|---|
+| `{playername}` | Player's name | `Player` |
 | `{id64}` | Player's SteamID64 | `76561198000000000` |
 | `{country}` | Player's country | `Uruguay` |
 | `{country_code}` | Player's country code | `UY` |
@@ -40,30 +40,30 @@ Only in join and leave messages:
 > Write variables exactly as shown, in lowercase and with the braces: `{playername}`, not `{PlayerName}`.
 
 ## Colors
-Put a color before the text you want to paint. Colors work in `Chat` messages and in `ChatPrefix`.
+Put a color before the text you want to paint. Colors work in `Chat` messages and in `Prefix`. They are CounterStrikeSharp's standard color names and are not case-sensitive (`{Red}`, `{RED}` and `{red}` are the same).
 
-`{WHITE}` `{RED}` `{LIGHT_RED}` `{DARK_RED}` `{GREEN}` `{LIME}` `{OLIVE}` `{BLUE}` `{LIGHT_BLUE}` `{DARK_BLUE}` `{BLUE_GREY}` `{YELLOW}` `{LIGHT_YELLOW}` `{GOLD}` `{ORANGE}` `{PURPLE}` `{LIGHT_PURPLE}` `{MAGENTA}` `{GREY}` `{SILVER}` `{NORMAL}`
+`{Default}` `{White}` `{Red}` `{LightRed}` `{DarkRed}` `{Green}` `{Lime}` `{Olive}` `{Blue}` `{LightBlue}` `{DarkBlue}` `{BlueGrey}` `{Yellow}` `{LightYellow}` `{Gold}` `{Orange}` `{Purple}` `{LightPurple}` `{Magenta}` `{Grey}` `{Silver}`
 
 ```json
-{ "message": "{prefix} {RED}Restart in {YELLOW}5 minutes{WHITE}, finish your round!" }
+{ "Message": "{prefix} {Red}Restart in {Yellow}5 minutes{White}, finish your round!" }
 ```
 
 ## Line breaks
 Use `\n` to split a chat message into several lines:
 
 ```json
-{ "message": "{prefix} {GREEN}Server rules:\n{WHITE}1. No cheating\n{WHITE}2. Be respectful" }
+{ "Message": "{prefix} {Green}Server rules:\n{White}1. No cheating\n{White}2. Be respectful" }
 ```
 
 ## Multiple languages
-Instead of a single text, `message`, `WelcomeMessage`, `JoinMessage` and `LeaveMessage` accept one text per language:
+Instead of a single text, `Message`, `JoinMessage` and `LeaveMessage` accept one text per language:
 
 ```json
 {
-  "message": {
-    "en": "{prefix} {WHITE}Join our {GREEN}Discord{WHITE}!",
-    "es": "{prefix} {WHITE}¡Únete a nuestro {GREEN}Discord{WHITE}!",
-    "pt": "{prefix} {WHITE}Entre no nosso {GREEN}Discord{WHITE}!"
+  "Message": {
+    "en": "{prefix} {White}Join our {Green}Discord{White}!",
+    "es": "{prefix} {White}¡Únete a nuestro {Green}Discord{White}!",
+    "pt": "{prefix} {White}Entre no nosso {Green}Discord{White}!"
   }
 }
 ```
@@ -71,65 +71,52 @@ Instead of a single text, `message`, `WelcomeMessage`, `JoinMessage` and `LeaveM
 **How the language is chosen**
 1. The plugin detects the player's country from their IP (using the included GeoLite2 database) and picks that country's main language. A player from Brazil gets `pt`, one from Spain gets `es`.
 2. If your message has that language, the player sees it.
-3. If not, they see the `en` version.
-4. If there is no `en` version either, they see the first language in the list.
+3. If not, they see the `Language.Default` version.
+4. If there is no `Language.Default` version either, they see the first language in the list.
 
-If the country cannot be detected, `DefaultLanguage` is used instead of step 1.
+If the country cannot be detected, `Language.Default` is used instead of step 1. Countries whose main language is English, and countries the plugin does not know, get `en`.
 
 Use two-letter language codes: `en`, `es`, `pt`, `fr`, `de`, `ru`, `pl`, `tr`, `zh`...
 
 > [!TIP]
-> Always include an `en` version. It is the fallback for every player whose language you did not write.
+> Always include a version in your `Language.Default`. It is the fallback for every player whose language you did not write.
 
-Set `"UseMultiLang": false` to skip the detection and always use `DefaultLanguage`.
+Set `"Language": { "Enabled": false }` to skip the detection and always use `Language.Default`.
 
 ## Display types
-Choose where an ad appears with `displayType`:
+Choose where an ad appears with `DisplayType`:
 
 | Type | Where it appears | Good for |
 |---|---|---|
 | `Chat` (default) | Chat | Most ads |
 | `Center` | Plain text in the center of the screen | Short alerts |
 | `CenterHtml` | Center of the screen, with HTML styling | Eye-catching announcements |
-| `Screen` | Floating text at a position you choose | Info that stays on one spot |
+| `Panorama` | A notification card in the position you choose | Polished notifications. Players need the [layout addon](panorama.md) |
 
 ### Chat
 ```json
-{ "message": "{prefix} {BLUE}Welcome to our server!" }
+{ "Message": "{prefix} {Blue}Welcome to our server!" }
 ```
 
 ### Center
 ```json
-{ "message": "Server restart in 5 minutes!", "displayType": "Center" }
+{ "Message": "Server restart in 5 minutes!", "DisplayType": "Center" }
 ```
 
 ### CenterHtml
-Uses HTML instead of color codes. It stays on screen for `CenterHtmlDisplayTime` seconds.
+Uses HTML instead of color codes. It stays on screen for the ad's `DisplayTime`, or `CenterHtml.DisplayTime` when the ad has none.
 
 ```json
 {
-  "message": "<font class='fontSize-l' color='red'>IMPORTANT</font><br><font color='white'>Server rules apply!</font>",
-  "displayType": "CenterHtml"
+  "Message": "<font class='fontSize-l' color='red'>IMPORTANT</font><br><font color='white'>Server rules apply!</font>",
+  "DisplayType": "CenterHtml",
+  "DisplayTime": 8
 }
 ```
 
-### Screen
-
-> [!CAUTION]
-> `Screen` does not work as well as it did before the 07/28/2025 CS2 update. Avoid it until a more stable method is available.
-
-Shows the text at `positionX` / `positionY` for `ScreenDisplayTime` seconds. Without them, `GlobalPositionX` / `GlobalPositionY` are used.
-
-- `positionX`: from `-5.0` (left) to `5.0` (right)
-- `positionY`: from `-3.0` (bottom) to `3.0` (top)
+### Panorama
+A card with an optional title, the message and a progress bar. Colors are removed; the card uses its theme and accent. See [Panorama](panorama.md) for the options and how players get the layout.
 
 ```json
-{
-  "message": "Players: {players}/{maxplayers}",
-  "displayType": "Screen",
-  "positionX": 3.0,
-  "positionY": 2.0
-}
+{ "Message": "Join our Discord: discord.gg/example", "Title": "Community", "DisplayType": "Panorama", "Position": "BottomLeft" }
 ```
-
-`Screen` text is only shown to living players: it disappears when the player dies, and a `Screen` ad opened with `triggerAd` by a dead player is sent to the chat instead.

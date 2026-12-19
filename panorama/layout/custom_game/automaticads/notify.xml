@@ -1,0 +1,153 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/custom_game/automaticads/notify.vcss_c" />
+	</styles>
+	<Panel class="AutomaticAdsScreen">
+		<Panel id="AutomaticAdsRoot" class="AutomaticAdsRoot">
+			<Panel class="AutomaticAdsStack pos-top-left">
+				<Panel id="AutomaticAdsTopLeftA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_topleft_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_topleft_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsTopLeftB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_topleft_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_topleft_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-top-center">
+				<Panel id="AutomaticAdsTopCenterA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_topcenter_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_topcenter_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsTopCenterB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_topcenter_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_topcenter_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-top-right">
+				<Panel id="AutomaticAdsTopRightA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_topright_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_topright_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsTopRightB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_topright_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_topright_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-center-left">
+				<Panel id="AutomaticAdsCenterLeftA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_centerleft_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_centerleft_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsCenterLeftB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_centerleft_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_centerleft_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-center">
+				<Panel id="AutomaticAdsCenterA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_center_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_center_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsCenterB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_center_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_center_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-center-right">
+				<Panel id="AutomaticAdsCenterRightA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_centerright_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_centerright_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsCenterRightB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_centerright_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_centerright_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-bottom-left">
+				<Panel id="AutomaticAdsBottomLeftA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_bottomleft_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_bottomleft_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsBottomLeftB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_bottomleft_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_bottomleft_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-bottom-center">
+				<Panel id="AutomaticAdsBottomCenterA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_bottomcenter_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_bottomcenter_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsBottomCenterB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_bottomcenter_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_bottomcenter_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+			<Panel class="AutomaticAdsStack pos-bottom-right">
+				<Panel id="AutomaticAdsBottomRightA" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_bottomright_a}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_bottomright_a}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+				<Panel id="AutomaticAdsBottomRightB" class="AutomaticAdsCard">
+					<Label class="AutomaticAdsTitle" text="{s:title_bottomright_b}" />
+					<Label class="AutomaticAdsMessage" text="{s:message_bottomright_b}" />
+					<Panel class="AutomaticAdsBarTrack">
+						<Panel class="AutomaticAdsBar" />
+					</Panel>
+				</Panel>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>

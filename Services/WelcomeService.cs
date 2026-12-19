@@ -1,125 +1,52 @@
+using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 
-using AutomaticAds.Config;
-using AutomaticAds.Config.Models;
+using AutomaticAds.Configs;
 using AutomaticAds.Managers;
+using AutomaticAds.Models;
+using AutomaticAds.Services.Display;
+using AutomaticAds.Services.Messages;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
 
-public class WelcomeService
+public class WelcomeService(BaseConfig config, MessageFormatter formatter, PlayerInfoManager playerInfo, MessageDisplay display, BasePlugin plugin) : FeatureService(FeatureName, plugin)
 {
-    private readonly BaseConfigs _config;
-    private readonly MessageFormatter _messageFormatter;
-    private readonly TimerManager _timerManager;
-    private readonly PlayerManager _playerManager;
-    private readonly HashSet<ulong> _processedPlayers = new();
+    private const string FeatureName = "Welcome";
 
-    public WelcomeService(BaseConfigs config, MessageFormatter messageFormatter, TimerManager timerManager, PlayerManager playerManager)
+    private readonly BaseConfig _config = config;
+    private readonly MessageFormatter _formatter = formatter;
+    private readonly PlayerInfoManager _playerInfo = playerInfo;
+    private readonly MessageDisplay _display = display;
+    private readonly HashSet<ulong> _welcomedPlayers = [];
+
+    public void OnPlayerConnected(CCSPlayerController player)
     {
-        _config = config;
-        _messageFormatter = messageFormatter;
-        _timerManager = timerManager;
-        _playerManager = playerManager;
-    }
+        if (!IsEnabled || player.IsBot || !_welcomedPlayers.Add(player.SteamID)) return;
 
-    public void SendWelcomeMessage(CCSPlayerController player)
-    {
-        if (!_config.EnableWelcomeMessage || player.IsBot)
-            return;
-
-        if (_processedPlayers.Contains(player.SteamID))
-            return;
-
-        _processedPlayers.Add(player.SteamID);
-
-        foreach (var welcome in _config.Welcome)
+        foreach (var welcome in _config.Welcome.Messages)
         {
-            ValidateWelcomeFlags(welcome);
+            if (welcome.Message.IsEmpty || !player.CanViewMessage(welcome.ViewFlag, welcome.ExcludeFlag)) continue;
 
-            if (!welcome.HasValidMessage())
-                continue;
-
-            if (player.CanViewMessage(welcome.ViewFlag, welcome.ExcludeFlag))
-            {
-                _timerManager.AddTimer(_config.WelcomeDelay, () =>
-                {
-                    if (!player.IsValidPlayer())
-                    {
-                        return;
-                    }
-
-                    SendWelcomeToPlayer(player, welcome);
-                });
-            }
+            ulong steamId = player.SteamID;
+            AddTimer(_config.Welcome.Delay, () => SendWelcome(steamId, welcome));
         }
     }
 
-    public void OnPlayerDisconnect(CCSPlayerController player)
+    public void OnPlayerDisconnected(CCSPlayerController player) => _welcomedPlayers.Remove(player.SteamID);
+
+    protected override void OnDisable() => _welcomedPlayers.Clear();
+
+    private void SendWelcome(ulong steamId, WelcomeMessageConfig welcome)
     {
-        if (player?.IsValid == true)
-        {
-            _processedPlayers.Remove(player.SteamID);
-        }
-    }
+        var player = Utilities.GetPlayerFromSteamId(steamId);
+        if (!player.IsValidPlayer()) return;
 
-    private void ValidateWelcomeFlags(WelcomeConfig welcome)
-    {
-        if (string.IsNullOrWhiteSpace(welcome.ViewFlag))
-        {
-            welcome.ViewFlag = Utils.Constants.AllPlayersFlag;
-        }
+        string message = _formatter.Format(welcome.Message, _playerInfo.CreateContext(player!));
+        if (string.IsNullOrWhiteSpace(message)) return;
 
-        if (string.IsNullOrWhiteSpace(welcome.ExcludeFlag))
-        {
-            welcome.ExcludeFlag = string.Empty;
-        }
-    }
-
-    private void SendWelcomeToPlayer(CCSPlayerController player, WelcomeConfig welcome)
-    {
-        try
-        {
-            string formattedPrefix = _messageFormatter.FormatMessage(_config.ChatPrefix);
-            string welcomeMessage;
-
-            if (_config.UseMultiLang)
-            {
-                Models.PlayerInfo playerInfo;
-
-                if (_playerManager.NeedsCountryUpdate(player.SteamID))
-                {
-                    playerInfo = _playerManager.GetBasicPlayerInfo(player);
-                }
-                else
-                {
-                    playerInfo = _playerManager.GetBasicPlayerInfo(player);
-                }
-
-                welcomeMessage = _messageFormatter.FormatWelcomeMessage(welcome, playerInfo, formattedPrefix);
-            }
-            else
-            {
-                var basicPlayerInfo = _playerManager.GetBasicPlayerInfo(player);
-                basicPlayerInfo.CountryCode = Utils.Constants.ErrorMessages.Unknown;
-                basicPlayerInfo.CountryName = Utils.Constants.ErrorMessages.Unknown;
-
-                welcomeMessage = _messageFormatter.FormatWelcomeMessage(welcome, basicPlayerInfo, formattedPrefix);
-            }
-
-            if (!string.IsNullOrWhiteSpace(welcomeMessage))
-            {
-                _playerManager.SendMessageToPlayer(player, welcomeMessage);
-
-                if (!welcome.DisableSound && !string.IsNullOrWhiteSpace(_config.GlobalPlaySound))
-                {
-                    _playerManager.PlaySoundToPlayer(player, _config.GlobalPlaySound);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[AutomaticAds] Error sending welcome message to player {player.PlayerName ?? "Unknown"}: {ex.Message}");
-        }
+        _display.Show(player!, message, DisplayRequest.Chat);
+        if (welcome.PlaySound && !string.IsNullOrWhiteSpace(_config.Ads.Sound))
+            _display.PlaySound(player!, _config.Ads.Sound);
     }
 }
