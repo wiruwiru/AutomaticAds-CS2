@@ -70,11 +70,8 @@ public class AdConfig
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public DisplayType DisplayType { get; set; } = DisplayType.Chat;
 
-
     public float GetEffectiveInterval(float globalInterval)
     {
         return _interval ?? globalInterval;
     }
-
-
 }
