@@ -19,8 +19,8 @@ public sealed class PanoramaLayout
         new("AutomaticAdsCardB", "title_b", "message_b")
     ];
 
-    // NOTE: Not verifiable offline; confirm both in game and change only these two lines if they fail
-    private const string DesignerName = "cs_custom_hud_layout";
+    private const string DesignerName = "custom_hud_layout";
+    // NOTE: Not verified in game yet; change only this line if the client fails to load the layout
     private const string LayoutPath = "panorama/layout/custom_game/automaticads/notify.vxml_c";
 
     private uint? _handle;
@@ -35,8 +35,8 @@ public sealed class PanoramaLayout
 
     public CCSCustomHudLayout Spawn(PanoramaConfig config)
     {
-        var layout = Utilities.CreateEntityByName<CCSCustomHudLayout>(DesignerName)
-            ?? throw new InvalidOperationException($"Could not create the {DesignerName} entity");
+        var layout = Utilities.CreateEntityByName<CCSCustomHudLayout>(DesignerName);
+        if (layout is not { IsValid: true }) throw new InvalidOperationException($"Could not create the {DesignerName} entity");
 
         layout.StrLayout = LayoutPath;
         layout.DispatchSpawn();
