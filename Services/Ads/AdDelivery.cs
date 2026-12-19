@@ -9,22 +9,14 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Ads;
 
-public class AdDelivery
+public class AdDelivery(BaseConfig config, MessageFormatter formatter, PlayerInfoManager playerInfo, MessageDisplay display)
 {
     private const string LogCategory = "Ads";
 
-    private readonly BaseConfig _config;
-    private readonly MessageFormatter _formatter;
-    private readonly PlayerInfoManager _playerInfo;
-    private readonly MessageDisplay _display;
-
-    public AdDelivery(BaseConfig config, MessageFormatter formatter, PlayerInfoManager playerInfo, MessageDisplay display)
-    {
-        _config = config;
-        _formatter = formatter;
-        _playerInfo = playerInfo;
-        _display = display;
-    }
+    private readonly BaseConfig _config = config;
+    private readonly MessageFormatter _formatter = formatter;
+    private readonly PlayerInfoManager _playerInfo = playerInfo;
+    private readonly MessageDisplay _display = display;
 
     public void Send(CCSPlayerController player, AdConfig ad)
     {

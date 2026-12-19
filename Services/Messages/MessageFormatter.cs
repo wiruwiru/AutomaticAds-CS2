@@ -6,19 +6,13 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Messages;
 
-public class MessageFormatter
+public class MessageFormatter(BaseConfig config, ServerVariableProvider variables)
 {
     private const string PrefixVariable = "{prefix}";
     private const string ParagraphSeparator = "\u2029";
 
-    private readonly BaseConfig _config;
-    private readonly ServerVariableProvider _variables;
-
-    public MessageFormatter(BaseConfig config, ServerVariableProvider variables)
-    {
-        _config = config;
-        _variables = variables;
-    }
+    private readonly BaseConfig _config = config;
+    private readonly ServerVariableProvider _variables = variables;
 
     public string FormatPrefix() => Compose(_config.Prefix, string.Empty, _variables.GetVariables(_config.Prefix), null);
 

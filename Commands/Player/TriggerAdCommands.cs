@@ -6,18 +6,11 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Commands.Player;
 
-public class TriggerAdCommands
+public class TriggerAdCommands(BasePlugin plugin, BaseConfig config, AdDelivery delivery)
 {
-    private readonly BasePlugin _plugin;
-    private readonly BaseConfig _config;
-    private readonly AdDelivery _delivery;
-
-    public TriggerAdCommands(BasePlugin plugin, BaseConfig config, AdDelivery delivery)
-    {
-        _plugin = plugin;
-        _config = config;
-        _delivery = delivery;
-    }
+    private readonly BasePlugin _plugin = plugin;
+    private readonly BaseConfig _config = config;
+    private readonly AdDelivery _delivery = delivery;
 
     public void Register()
     {

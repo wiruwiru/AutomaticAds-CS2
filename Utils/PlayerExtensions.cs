@@ -1,4 +1,3 @@
-using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Admin;
 
@@ -14,7 +13,7 @@ public static class PlayerExtensions
 
     public static List<CCSPlayerController> GetValidPlayers(this IEnumerable<CCSPlayerController> players)
     {
-        return players.Where(p => p.IsValidPlayer()).ToList();
+        return [.. players.Where(p => p.IsValidPlayer())];
     }
 
     public static string GetPlayerIpAddress(this CCSPlayerController player)

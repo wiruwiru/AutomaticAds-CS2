@@ -10,23 +10,15 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
 
-public class WelcomeService : FeatureService
+public class WelcomeService(BaseConfig config, MessageFormatter formatter, PlayerInfoManager playerInfo, MessageDisplay display, BasePlugin plugin) : FeatureService(FeatureName, plugin)
 {
     private const string FeatureName = "Welcome";
 
-    private readonly BaseConfig _config;
-    private readonly MessageFormatter _formatter;
-    private readonly PlayerInfoManager _playerInfo;
-    private readonly MessageDisplay _display;
-    private readonly HashSet<ulong> _welcomedPlayers = new();
-
-    public WelcomeService(BaseConfig config, MessageFormatter formatter, PlayerInfoManager playerInfo, MessageDisplay display, BasePlugin plugin) : base(FeatureName, plugin)
-    {
-        _config = config;
-        _formatter = formatter;
-        _playerInfo = playerInfo;
-        _display = display;
-    }
+    private readonly BaseConfig _config = config;
+    private readonly MessageFormatter _formatter = formatter;
+    private readonly PlayerInfoManager _playerInfo = playerInfo;
+    private readonly MessageDisplay _display = display;
+    private readonly HashSet<ulong> _welcomedPlayers = [];
 
     public void OnPlayerConnected(CCSPlayerController player)
     {

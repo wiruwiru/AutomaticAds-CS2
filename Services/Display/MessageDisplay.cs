@@ -7,18 +7,12 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Display;
 
-public class MessageDisplay
+public class MessageDisplay(CenterHtmlService centerHtml, PanoramaService panorama)
 {
     private const string LogCategory = "Display";
 
-    private readonly CenterHtmlService _centerHtml;
-    private readonly PanoramaService _panorama;
-
-    public MessageDisplay(CenterHtmlService centerHtml, PanoramaService panorama)
-    {
-        _centerHtml = centerHtml;
-        _panorama = panorama;
-    }
+    private readonly CenterHtmlService _centerHtml = centerHtml;
+    private readonly PanoramaService _panorama = panorama;
 
     public void Show(CCSPlayerController player, string message, DisplayRequest request)
     {

@@ -6,20 +6,13 @@ using AutomaticAds.Managers;
 
 namespace AutomaticAds.Services.JoinLeave;
 
-public class JoinLeaveService : FeatureService
+public class JoinLeaveService(BaseConfig config, PlayerInfoManager playerInfo, JoinLeaveBroadcaster broadcaster, BasePlugin plugin) : FeatureService(FeatureName, plugin)
 {
     private const string FeatureName = "JoinLeave";
 
-    private readonly BaseConfig _config;
-    private readonly PlayerInfoManager _playerInfo;
-    private readonly JoinLeaveBroadcaster _broadcaster;
-
-    public JoinLeaveService(BaseConfig config, PlayerInfoManager playerInfo, JoinLeaveBroadcaster broadcaster, BasePlugin plugin) : base(FeatureName, plugin)
-    {
-        _config = config;
-        _playerInfo = playerInfo;
-        _broadcaster = broadcaster;
-    }
+    private readonly BaseConfig _config = config;
+    private readonly PlayerInfoManager _playerInfo = playerInfo;
+    private readonly JoinLeaveBroadcaster _broadcaster = broadcaster;
 
     public void OnPlayerConnected(CCSPlayerController player)
     {

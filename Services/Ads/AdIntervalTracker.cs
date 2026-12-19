@@ -4,7 +4,7 @@ namespace AutomaticAds.Services.Ads;
 
 public class AdIntervalTracker
 {
-    private readonly Dictionary<AdConfig, DateTime> _lastSentAt = new();
+    private readonly Dictionary<AdConfig, DateTime> _lastSentAt = [];
 
     public bool IsElapsed(AdConfig ad, DateTime now)
     {

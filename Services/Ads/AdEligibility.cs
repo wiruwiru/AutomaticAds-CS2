@@ -15,8 +15,8 @@ public static class AdEligibility
         return type switch
         {
             AdType.Spectator => ads.Where(ad => ad.SendAutomatically && ad.OnlySpectators).ToList(),
-            AdType.OnDead => ads.Where(ad => ad.SendAutomatically && ad.OnDeath).ToList(),
-            _ => ads.Where(ad => ad.SendAutomatically && !ad.OnDeath && !ad.OnlySpectators).ToList()
+            AdType.OnDead => [.. ads.Where(ad => ad.SendAutomatically && ad.OnDeath)],
+            _ => [.. ads.Where(ad => ad.SendAutomatically && !ad.OnDeath && !ad.OnlySpectators)]
         };
     }
 
@@ -38,8 +38,8 @@ public static class AdEligibility
         var players = Utilities.GetPlayers().GetValidPlayers();
         return type switch
         {
-            AdType.OnDead => players.Where(player => !player.PawnIsAlive && player.Team != CsTeam.Spectator).ToList(),
-            AdType.Spectator => players.Where(player => player.Team == CsTeam.Spectator).ToList(),
+            AdType.OnDead => [.. players.Where(player => !player.PawnIsAlive && player.Team != CsTeam.Spectator)],
+            AdType.Spectator => [.. players.Where(player => player.Team == CsTeam.Spectator)],
             _ => players
         };
     }

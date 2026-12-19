@@ -9,21 +9,14 @@ using AutomaticAds.Services.Messages;
 
 namespace AutomaticAds.Commands.Admin;
 
-public class ReloadCommand
+public class ReloadCommand(BasePlugin plugin, MessageFormatter formatter, MessageDisplay display)
 {
     private const string CommandName = "ads_reload";
     private const string Description = "Reloads the AutomaticAds plugin configuration.";
 
-    private readonly BasePlugin _plugin;
-    private readonly MessageFormatter _formatter;
-    private readonly MessageDisplay _display;
-
-    public ReloadCommand(BasePlugin plugin, MessageFormatter formatter, MessageDisplay display)
-    {
-        _plugin = plugin;
-        _formatter = formatter;
-        _display = display;
-    }
+    private readonly BasePlugin _plugin = plugin;
+    private readonly MessageFormatter _formatter = formatter;
+    private readonly MessageDisplay _display = display;
 
     public void Register() => _plugin.AddCommand(CommandName, Description, Execute);
 

@@ -28,7 +28,7 @@ public class ServerVariableProvider
             { "{time}", () => DateTime.Now.ToString("HH:mm") },
             { "{date}", () => DateTime.Now.ToString("yyyy-MM-dd") },
             { "{players}", () => Utilities.GetPlayers().Count(player => !player.IsBot && !player.IsHLTV).ToString() },
-            { "{maxplayers}", () => Server.MaxPlayers.ToString() },
+            { "{maxplayers}", ReadMaxPlayers },
             { "{admincount}", () => FindAdminNames().Count.ToString() },
             { "{adminnames}", FormatAdminNames }
         };
@@ -52,6 +52,8 @@ public class ServerVariableProvider
 
     private static string ReadPort() => ConVar<int>.Find("hostport")?.ValueAsString ?? DefaultPort;
 
+    private static string ReadMaxPlayers() => Server.MaxPlayers.ToString();
+
     private string FormatAdminNames()
     {
         var adminNames = FindAdminNames();
@@ -61,9 +63,8 @@ public class ServerVariableProvider
     private List<string> FindAdminNames()
     {
         string adminFlag = _config.AdminFlag ?? DefaultAdminFlag;
-        return Utilities.GetPlayers()
+        return [.. Utilities.GetPlayers()
             .Where(player => player.IsValidPlayer() && AdminManager.PlayerHasPermissions(player, adminFlag))
-            .Select(player => player.PlayerName)
-            .ToList();
+            .Select(player => player.PlayerName)];
     }
 }

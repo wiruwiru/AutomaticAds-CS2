@@ -7,19 +7,13 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Managers;
 
-public class PlayerInfoManager
+public class PlayerInfoManager(BaseConfig config, IPQueryService geoIp)
 {
     private const string LogCategory = "Players";
 
-    private readonly BaseConfig _config;
-    private readonly IPQueryService _geoIp;
-    private readonly Dictionary<ulong, PlayerInfo> _cache = new();
-
-    public PlayerInfoManager(BaseConfig config, IPQueryService geoIp)
-    {
-        _config = config;
-        _geoIp = geoIp;
-    }
+    private readonly BaseConfig _config = config;
+    private readonly IPQueryService _geoIp = geoIp;
+    private readonly Dictionary<ulong, PlayerInfo> _cache = [];
 
     private bool ShouldQueryCountry => _config.JoinLeave.Enabled || _config.Language.Enabled;
 

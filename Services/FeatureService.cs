@@ -6,17 +6,11 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
 
-public abstract class FeatureService
+public abstract class FeatureService(string featureName, BasePlugin plugin)
 {
-    private readonly string _featureName;
-    private readonly BasePlugin _plugin;
-    private readonly List<Timer> _timers = new();
-
-    protected FeatureService(string featureName, BasePlugin plugin)
-    {
-        _featureName = featureName;
-        _plugin = plugin;
-    }
+    private readonly string _featureName = featureName;
+    private readonly BasePlugin _plugin = plugin;
+    private readonly List<Timer> _timers = [];
 
     public bool IsEnabled { get; private set; }
 

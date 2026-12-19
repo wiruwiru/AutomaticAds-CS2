@@ -7,21 +7,16 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Panorama;
 
-public class PanoramaService : FeatureService
+public class PanoramaService(BaseConfig config, BasePlugin plugin) : FeatureService(LogCategory, plugin)
 {
     private const string LogCategory = "Panorama";
     // NOTE: A card that leaves comes back as the peek only after its fade; removing and adding is-open closer than ~0.3 s does not reach the client
     private const float FadeSeconds = 0.3f;
     private const float MinTimerSeconds = 0.1f;
 
-    private readonly BaseConfig _config;
+    private readonly BaseConfig _config = config;
     private readonly PanoramaLayout _layout = new();
-    private readonly Dictionary<int, PanoramaViewer> _viewers = new();
-
-    public PanoramaService(BaseConfig config, BasePlugin plugin) : base(LogCategory, plugin)
-    {
-        _config = config;
-    }
+    private readonly Dictionary<int, PanoramaViewer> _viewers = [];
 
     public void Show(CCSPlayerController player, PanoramaNotification notification)
     {

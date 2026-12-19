@@ -8,22 +8,16 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Ads;
 
-public class AdService : FeatureService
+public class AdService(BaseConfig config, AdDelivery delivery, BasePlugin plugin) : FeatureService(FeatureName, plugin)
 {
     private const string FeatureName = "Ads";
     private const float MinimumPollSeconds = 1.0f;
     private const float PollFraction = 10.0f;
     private static readonly AdType[] AdTypes = [AdType.Interval, AdType.Spectator, AdType.OnDead];
 
-    private readonly BaseConfig _config;
-    private readonly AdDelivery _delivery;
+    private readonly BaseConfig _config = config;
+    private readonly AdDelivery _delivery = delivery;
     private readonly AdIntervalTracker _intervals = new();
-
-    public AdService(BaseConfig config, AdDelivery delivery, BasePlugin plugin) : base(FeatureName, plugin)
-    {
-        _config = config;
-        _delivery = delivery;
-    }
 
     public void OnMapStart()
     {

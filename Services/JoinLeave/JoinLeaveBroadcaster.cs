@@ -7,18 +7,12 @@ using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.JoinLeave;
 
-public class JoinLeaveBroadcaster
+public class JoinLeaveBroadcaster(MessageFormatter formatter, PlayerInfoManager playerInfo)
 {
     private const string LogCategory = "JoinLeave";
 
-    private readonly MessageFormatter _formatter;
-    private readonly PlayerInfoManager _playerInfo;
-
-    public JoinLeaveBroadcaster(MessageFormatter formatter, PlayerInfoManager playerInfo)
-    {
-        _formatter = formatter;
-        _playerInfo = playerInfo;
-    }
+    private readonly MessageFormatter _formatter = formatter;
+    private readonly PlayerInfoManager _playerInfo = playerInfo;
 
     public void Broadcast(LocalizedText text, PlayerInfo subject, ulong? excludedSteamId)
     {

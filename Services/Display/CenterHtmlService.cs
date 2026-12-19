@@ -5,17 +5,13 @@ using AutomaticAds.Models;
 
 namespace AutomaticAds.Services.Display;
 
-public class CenterHtmlService : FeatureService
+public class CenterHtmlService(BasePlugin plugin) : FeatureService(FeatureName, plugin)
 {
     private const string FeatureName = "CenterHtml";
     private const double RedrawMilliseconds = 40;
 
-    private readonly Dictionary<int, ActiveCenterHtml> _activeMessages = new();
-    private readonly List<int> _expiredSlots = new();
-
-    public CenterHtmlService(BasePlugin plugin) : base(FeatureName, plugin)
-    {
-    }
+    private readonly Dictionary<int, ActiveCenterHtml> _activeMessages = [];
+    private readonly List<int> _expiredSlots = [];
 
     public void Start(CCSPlayerController player, string html, DisplayRequest request)
     {
