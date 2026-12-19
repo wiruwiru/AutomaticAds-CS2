@@ -10,12 +10,10 @@ public class MessageDisplay
     private const string LogCategory = "Display";
 
     private readonly CenterHtmlService _centerHtml;
-    private readonly ScreenTextService _screenText;
 
-    public MessageDisplay(CenterHtmlService centerHtml, ScreenTextService screenText)
+    public MessageDisplay(CenterHtmlService centerHtml)
     {
         _centerHtml = centerHtml;
-        _screenText = screenText;
     }
 
     public void Show(CCSPlayerController player, string message, DisplayRequest request)
@@ -46,7 +44,6 @@ public class MessageDisplay
         }
     }
 
-    // NOTE: Screen text needs a living pawn to attach to, so dead players get the message in chat
     private void ShowByType(CCSPlayerController player, string message, DisplayRequest request)
     {
         switch (request.Type)
@@ -56,9 +53,6 @@ public class MessageDisplay
                 break;
             case DisplayType.CenterHtml:
                 _centerHtml.Start(player, message, request.IsOnDeath);
-                break;
-            case DisplayType.Screen when player.PawnIsAlive:
-                _screenText.Show(player, message, new ScreenPosition(request.PositionX, request.PositionY));
                 break;
             default:
                 player.PrintToChat(message);

@@ -1,6 +1,6 @@
 namespace AutomaticAds.Models;
 
-public sealed record DisplayRequest(DisplayType Type, float PositionX, float PositionY, bool IsOnDeath)
+public sealed record DisplayRequest(DisplayType Type, bool IsOnDeath)
 {
-    public static DisplayRequest Chat { get; } = new(DisplayType.Chat, 0f, 0f, false);
+    public static DisplayRequest Chat { get; } = new(DisplayType.Chat, false);
 }

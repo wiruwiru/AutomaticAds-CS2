@@ -7,12 +7,10 @@ public static class ConfigValidator
     public static void ValidateConfig(BaseConfig config)
     {
         ValidateGlobalInterval(config);
-        ValidateGlobalPositions(config);
-        ValidateAds(config.Ads, config.GlobalInterval, config.GlobalPositionX, config.GlobalPositionY);
+        ValidateAds(config.Ads, config.GlobalInterval);
         ValidateChatPrefix(config);
         ValidateGlobalPlaySound(config);
         ValidateCenterHtmlDisplayTime(config);
-        ValidateScreenDisplayTime(config);
     }
 
     private static void ValidateGlobalInterval(BaseConfig config)
@@ -28,33 +26,11 @@ public static class ConfigValidator
         }
     }
 
-    private static void ValidateGlobalPositions(BaseConfig config)
-    {
-        if (config.GlobalPositionX > Constants.MaxPositionX)
-        {
-            config.GlobalPositionX = Constants.MaxPositionX;
-        }
-        if (config.GlobalPositionX < Constants.MinPositionX)
-        {
-            config.GlobalPositionX = Constants.MinPositionX;
-        }
-
-        if (config.GlobalPositionY > Constants.MaxPositionY)
-        {
-            config.GlobalPositionY = Constants.MaxPositionY;
-        }
-        if (config.GlobalPositionY < Constants.MinPositionY)
-        {
-            config.GlobalPositionY = Constants.MinPositionY;
-        }
-    }
-
-    private static void ValidateAds(List<AdConfig> ads, float globalInterval, float globalPositionX, float globalPositionY)
+    private static void ValidateAds(List<AdConfig> ads, float globalInterval)
     {
         foreach (var ad in ads)
         {
             ValidateAdInterval(ad, globalInterval);
-            ValidateAdPositions(ad, globalPositionX, globalPositionY);
             ValidateTriggerAd(ad);
         }
     }
@@ -80,43 +56,6 @@ public static class ConfigValidator
         }
 
         ad.Interval = ad.GetEffectiveInterval(globalInterval);
-    }
-
-    private static void ValidateAdPositions(AdConfig ad, float globalPositionX, float globalPositionY)
-    {
-        float effectivePositionX = ad.GetEffectivePositionX(globalPositionX);
-        if (effectivePositionX > Constants.MaxPositionX)
-        {
-            if (ad.HasCustomPositionX)
-            {
-                ad.PositionXRaw = Constants.MaxPositionX;
-            }
-        }
-        if (effectivePositionX < Constants.MinPositionX)
-        {
-            if (ad.HasCustomPositionX)
-            {
-                ad.PositionXRaw = Constants.MinPositionX;
-            }
-        }
-        ad.PositionX = ad.GetEffectivePositionX(globalPositionX);
-
-        float effectivePositionY = ad.GetEffectivePositionY(globalPositionY);
-        if (effectivePositionY > Constants.MaxPositionY)
-        {
-            if (ad.HasCustomPositionY)
-            {
-                ad.PositionYRaw = Constants.MaxPositionY;
-            }
-        }
-        if (effectivePositionY < Constants.MinPositionY)
-        {
-            if (ad.HasCustomPositionY)
-            {
-                ad.PositionYRaw = Constants.MinPositionY;
-            }
-        }
-        ad.PositionY = ad.GetEffectivePositionY(globalPositionY);
     }
 
     private static void ValidateTriggerAd(AdConfig ad)
@@ -148,19 +87,6 @@ public static class ConfigValidator
         if (config.centerHtmlDisplayTime <= 0)
         {
             config.centerHtmlDisplayTime = 5.0f;
-        }
-    }
-
-    private static void ValidateScreenDisplayTime(BaseConfig config)
-    {
-        if (config.ScreenDisplayTime <= 0)
-        {
-            config.ScreenDisplayTime = 5.0f;
-        }
-
-        if (config.ScreenDisplayTime > 30.0f)
-        {
-            config.ScreenDisplayTime = 30.0f;
         }
     }
 }

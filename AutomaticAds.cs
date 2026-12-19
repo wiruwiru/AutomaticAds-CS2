@@ -25,7 +25,6 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private PlayerInfoManager _playerInfo = null!;
     private CenterHtmlService _centerHtml = null!;
-    private ScreenTextService _screenText = null!;
     private AdService _adService = null!;
     private WelcomeService _welcomeService = null!;
     private JoinLeaveService _joinLeaveService = null!;
@@ -44,8 +43,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         var formatter = new MessageFormatter(Config, new ServerVariableProvider(Config));
         _playerInfo = new PlayerInfoManager(Config, new IPQueryService(ModuleDirectory));
         _centerHtml = new CenterHtmlService(Config, this);
-        _screenText = new ScreenTextService(Config, this);
-        var display = new MessageDisplay(_centerHtml, _screenText);
+        var display = new MessageDisplay(_centerHtml);
         var adDelivery = new AdDelivery(Config, formatter, _playerInfo, display);
 
         _adService = new AdService(Config, adDelivery, this);
@@ -66,14 +64,12 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         _welcomeService.Disable();
         _joinLeaveService.Disable();
         _centerHtml.Disable();
-        _screenText.Disable();
         _playerInfo.ForgetAll();
     }
 
     private void EnableFeatures()
     {
         _centerHtml.Enable();
-        _screenText.Enable();
         _adService.Enable();
         if (Config.EnableWelcomeMessage) _welcomeService.Enable();
         if (Config.EnableJoinLeaveMessages) _joinLeaveService.Enable();
@@ -89,14 +85,12 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         RegisterEventHandler<EventPlayerDisconnect>(OnPlayerDisconnectPre, HookMode.Pre);
         RegisterEventHandler<EventPlayerDisconnect>(OnPlayerDisconnect);
         RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPre, HookMode.Pre);
-        RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPost);
         RegisterEventHandler<EventPlayerSpawn>(OnPlayerSpawn);
     }
 
     private void OnMapEnd()
     {
         _centerHtml.OnMapEnd();
-        _screenText.RemoveAll();
         _playerInfo.ForgetAll();
     }
 
@@ -125,7 +119,6 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         _joinLeaveService.OnPlayerDisconnected(player!);
         _welcomeService.OnPlayerDisconnected(player!);
         _centerHtml.Stop(player!);
-        _screenText.OnPlayerDisconnect(player!);
         _playerInfo.Forget(player!);
         return HookResult.Continue;
     }
@@ -134,13 +127,6 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     {
         var player = @event.Userid;
         if (player.IsValidPlayer()) _adService.OnPlayerDeath(player!);
-        return HookResult.Continue;
-    }
-
-    private HookResult OnPlayerDeathPost(EventPlayerDeath @event, GameEventInfo info)
-    {
-        var player = @event.Userid;
-        if (player.IsValidPlayer()) _screenText.Hide(player!);
         return HookResult.Continue;
     }
 

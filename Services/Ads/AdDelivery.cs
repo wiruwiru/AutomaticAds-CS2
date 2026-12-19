@@ -44,11 +44,7 @@ public class AdDelivery
 
     private DisplayRequest CreateRequest(AdConfig ad)
     {
-        return new DisplayRequest(
-            ad.DisplayType,
-            ad.GetEffectivePositionX(_config.GlobalPositionX),
-            ad.GetEffectivePositionY(_config.GlobalPositionY),
-            ad.onDead);
+        return new DisplayRequest(ad.DisplayType, ad.onDead);
     }
 
     private void PlaySound(CCSPlayerController player, AdConfig ad)

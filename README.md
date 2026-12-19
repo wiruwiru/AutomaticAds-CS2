@@ -1,14 +1,14 @@
 # AutomaticAds CS2
 This plugin allows you to schedule and display announcements in the chat at customizable intervals. Each announcement is accompanied by a brief sound effect to capture players' attention seamlessly.
 
-> [!CAUTION]
-> Ads with `"Screen"` have been re-enabled. However, the current solution does not work as well as it did before the 07/28/2025 update. It is recommended not to use this feature for now, pending a more stable method.
+> [!WARNING]
+> AutomaticAds 2.0.0 does not read configs from 1.x. Before updating, back up `AutomaticAds.json`, delete it so the plugin creates a new one, and copy your messages into it. The `Screen` display type was removed.
 
 https://github.com/user-attachments/assets/aae16cc4-7c67-477a-8c89-437d5c035211
 
 ## Features
 - Ads on a timer, in order or each on its own interval
-- Chat, center, HTML center and on-screen messages
+- Chat, center and HTML center messages
 - Colors, line breaks and live variables (`{map}`, `{players}`, `{playername}`...)
 - Messages in each player's language, detected from their country
 - Ads for VIPs, specific maps, warmup, spectators or dead players

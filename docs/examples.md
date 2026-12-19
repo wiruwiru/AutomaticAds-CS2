@@ -81,15 +81,12 @@ A complete `AutomaticAds.json` using the main features:
   "ChatPrefix": "[{GREEN}AutomaticAds{WHITE}]{WHITE}",
   "GlobalPlaySound": "ui/panorama/popup_reveal_01",
   "GlobalInterval": 60,
-  "GlobalPositionX": -1.5,
-  "GlobalPositionY": 1.0,
   "AdminFlag": "@css/generic",
   "SendAdsInOrder": true,
   "UseWelcomeMessage": true,
   "JoinLeaveMessages": true,
   "WelcomeDelay": 3,
   "CenterHtmlDisplayTime": 5,
-  "ScreenDisplayTime": 5,
   "UseMultiLang": true,
   "DefaultLanguage": "en",
   "Welcome": [
@@ -136,7 +133,7 @@ A complete `AutomaticAds.json` using the main features:
       "interval": 900
     }
   ],
-  "ConfigVersion": 1
+  "ConfigVersion": 2
 }
 ```
 

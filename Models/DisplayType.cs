@@ -7,6 +7,5 @@ public enum DisplayType
 {
     Chat,
     Center,
-    CenterHtml,
-    Screen
+    CenterHtml
 }

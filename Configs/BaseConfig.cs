@@ -16,12 +16,6 @@ public class BaseConfig : BasePluginConfig
     [JsonPropertyName("GlobalInterval")]
     public float GlobalInterval { get; set; } = 30.0f;
 
-    [JsonPropertyName("GlobalPositionX")]
-    public float GlobalPositionX { get; set; } = -1.5f;
-
-    [JsonPropertyName("GlobalPositionY")]
-    public float GlobalPositionY { get; set; } = 1f;
-
     [JsonPropertyName("AdminFlag")]
     public string? AdminFlag { get; set; } = "@css/generic";
 
@@ -39,9 +33,6 @@ public class BaseConfig : BasePluginConfig
 
     [JsonPropertyName("CenterHtmlDisplayTime")]
     public float centerHtmlDisplayTime { get; set; } = 5.0f;
-
-    [JsonPropertyName("ScreenDisplayTime")]
-    public float ScreenDisplayTime { get; set; } = 5.0f;
 
     [JsonPropertyName("UseMultiLang")]
     public bool UseMultiLang { get; set; } = true;
@@ -116,12 +107,6 @@ public class BaseConfig : BasePluginConfig
             ViewFlag = "@css/generic",
             DisplayType = DisplayType.CenterHtml,
             onDead = true
-        },
-        new AdConfig
-        {
-            Message = LocalizedText.FromText("Thanks for playing {playername}"),
-            DisplayType = DisplayType.Screen,
-            DisableSound = true
         }
     };
 
@@ -129,5 +114,5 @@ public class BaseConfig : BasePluginConfig
     public bool EnableDebug { get; set; } = false;
 
     [JsonPropertyName("ConfigVersion")]
-    public override int Version { get; set; } = 1;
+    public override int Version { get; set; } = 2;
 }

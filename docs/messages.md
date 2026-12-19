@@ -91,7 +91,6 @@ Choose where an ad appears with `displayType`:
 | `Chat` (default) | Chat | Most ads |
 | `Center` | Plain text in the center of the screen | Short alerts |
 | `CenterHtml` | Center of the screen, with HTML styling | Eye-catching announcements |
-| `Screen` | Floating text at a position you choose | Info that stays on one spot |
 
 ### Chat
 ```json
@@ -112,24 +111,3 @@ Uses HTML instead of color codes. It stays on screen for `CenterHtmlDisplayTime`
   "displayType": "CenterHtml"
 }
 ```
-
-### Screen
-
-> [!CAUTION]
-> `Screen` does not work as well as it did before the 07/28/2025 CS2 update. Avoid it until a more stable method is available.
-
-Shows the text at `positionX` / `positionY` for `ScreenDisplayTime` seconds. Without them, `GlobalPositionX` / `GlobalPositionY` are used.
-
-- `positionX`: from `-5.0` (left) to `5.0` (right)
-- `positionY`: from `-3.0` (bottom) to `3.0` (top)
-
-```json
-{
-  "message": "Players: {players}/{maxplayers}",
-  "displayType": "Screen",
-  "positionX": 3.0,
-  "positionY": 2.0
-}
-```
-
-`Screen` text is only shown to living players: it disappears when the player dies, and a `Screen` ad opened with `triggerAd` by a dead player is sent to the chat instead.
