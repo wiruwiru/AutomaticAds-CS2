@@ -23,7 +23,6 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     public override string ModuleAuthor => "luca.uy";
     public override string ModuleDescription => "Send automatic messages to the chat and play a sound alert for users to see the message.";
 
-    private readonly MapStateManager _mapState = new();
     private PlayerInfoManager _playerInfo = null!;
     private CenterHtmlService _centerHtml = null!;
     private ScreenTextService _screenText = null!;
@@ -42,14 +41,14 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     public override void Load(bool hotReload)
     {
-        var formatter = new MessageFormatter(Config, new ServerVariableProvider(Config, _mapState));
+        var formatter = new MessageFormatter(Config, new ServerVariableProvider(Config));
         _playerInfo = new PlayerInfoManager(Config, new IPQueryService(ModuleDirectory));
         _centerHtml = new CenterHtmlService(Config, this);
         _screenText = new ScreenTextService(Config, this);
         var display = new MessageDisplay(_centerHtml, _screenText);
         var adDelivery = new AdDelivery(Config, formatter, _playerInfo, display);
 
-        _adService = new AdService(Config, new AdEligibility(_mapState), adDelivery, this);
+        _adService = new AdService(Config, adDelivery, this);
         _welcomeService = new WelcomeService(Config, formatter, _playerInfo, display, this);
         _joinLeaveService = new JoinLeaveService(Config, _playerInfo, new JoinLeaveBroadcaster(formatter, _playerInfo), this);
 
@@ -58,7 +57,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         new ReloadCommand(this, formatter, display).Register();
         new TriggerAdCommands(this, Config, adDelivery).Register();
 
-        if (!string.IsNullOrWhiteSpace(Server.MapName)) OnMapStart(Server.MapName);
+        if (!string.IsNullOrWhiteSpace(Server.MapName)) _adService.OnMapStart();
     }
 
     public override void Unload(bool hotReload)
@@ -82,7 +81,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private void RegisterListeners()
     {
-        RegisterListener<Listeners.OnMapStart>(OnMapStart);
+        RegisterListener<Listeners.OnMapStart>(_ => _adService.OnMapStart());
         RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
         RegisterListener<Listeners.OnTick>(_centerHtml.OnTick);
 
@@ -92,12 +91,6 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPre, HookMode.Pre);
         RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPost);
         RegisterEventHandler<EventPlayerSpawn>(OnPlayerSpawn);
-    }
-
-    private void OnMapStart(string mapName)
-    {
-        _mapState.OnMapStart(mapName);
-        _adService.OnMapStart();
     }
 
     private void OnMapEnd()

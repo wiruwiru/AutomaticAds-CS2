@@ -3,7 +3,6 @@ using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Cvars;
 
 using AutomaticAds.Configs;
-using AutomaticAds.Managers;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Messages;
@@ -17,14 +16,12 @@ public class ServerVariableProvider
     private const string NoAdmins = "None";
 
     private readonly BaseConfig _config;
-    private readonly MapStateManager _mapState;
     private Dictionary<string, string> _cachedVariables = new();
     private DateTime _lastUpdate = DateTime.MinValue;
 
-    public ServerVariableProvider(BaseConfig config, MapStateManager mapState)
+    public ServerVariableProvider(BaseConfig config)
     {
         _config = config;
-        _mapState = mapState;
     }
 
     public IReadOnlyDictionary<string, string> GetVariables()
@@ -49,7 +46,7 @@ public class ServerVariableProvider
     private Dictionary<string, string> ReadVariables()
     {
         var variables = CreateFallbackVariables();
-        variables["{map}"] = _mapState.CurrentMap;
+        variables["{map}"] = Server.MapName;
         variables["{players}"] = Utilities.GetPlayers().Count(p => p.IsValid && !p.IsBot && !p.IsHLTV).ToString();
         variables["{maxplayers}"] = Server.MaxPlayers.ToString();
         AddAddressVariables(variables);

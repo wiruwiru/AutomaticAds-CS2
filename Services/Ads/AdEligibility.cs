@@ -3,21 +3,13 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 
 using AutomaticAds.Configs;
-using AutomaticAds.Managers;
 using AutomaticAds.Models;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Ads;
 
-public class AdEligibility
+public static class AdEligibility
 {
-    private readonly MapStateManager _mapState;
-
-    public AdEligibility(MapStateManager mapState)
-    {
-        _mapState = mapState;
-    }
-
     public static IReadOnlyList<AdConfig> Select(IEnumerable<AdConfig> ads, AdType type)
     {
         return type switch
@@ -28,12 +20,12 @@ public class AdEligibility
         };
     }
 
-    public bool CanSchedule(AdConfig ad)
+    public static bool CanSchedule(AdConfig ad)
     {
         return !ad.DisableInterval && !ad.Message.IsEmpty && IsMapAndPhaseValid(ad);
     }
 
-    public bool CanReach(CCSPlayerController player, AdConfig ad)
+    public static bool CanReach(CCSPlayerController player, AdConfig ad)
     {
         if (!player.CanViewMessage(ad.ViewFlag, ad.ExcludeFlag)) return false;
         if (ad.onlySpec && player.Team != CsTeam.Spectator) return false;
@@ -41,7 +33,7 @@ public class AdEligibility
         return IsMapAndPhaseValid(ad);
     }
 
-    public IReadOnlyList<CCSPlayerController> FindTargets(AdType type)
+    public static IReadOnlyList<CCSPlayerController> FindTargets(AdType type)
     {
         var players = Utilities.GetPlayers().GetValidPlayers();
         return type switch
@@ -52,10 +44,10 @@ public class AdEligibility
         };
     }
 
-    private bool IsMapAndPhaseValid(AdConfig ad)
+    private static bool IsMapAndPhaseValid(AdConfig ad)
     {
-        if (!MapMatcher.Matches(_mapState.CurrentMap, ad.Map)) return false;
+        if (!MapMatcher.Matches(Server.MapName, ad.Map)) return false;
 
-        return !ad.OnlyInWarmup || _mapState.IsWarmup;
+        return !ad.OnlyInWarmup || Warmup.IsActive();
     }
 }

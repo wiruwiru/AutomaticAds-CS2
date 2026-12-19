@@ -16,14 +16,12 @@ public class AdService : FeatureService
     private static readonly AdType[] AdTypes = [AdType.Interval, AdType.Spectator, AdType.OnDead];
 
     private readonly BaseConfig _config;
-    private readonly AdEligibility _eligibility;
     private readonly AdDelivery _delivery;
     private readonly AdIntervalTracker _intervals = new();
 
-    public AdService(BaseConfig config, AdEligibility eligibility, AdDelivery delivery, BasePlugin plugin) : base(FeatureName, plugin)
+    public AdService(BaseConfig config, AdDelivery delivery, BasePlugin plugin) : base(FeatureName, plugin)
     {
         _config = config;
-        _eligibility = eligibility;
         _delivery = delivery;
     }
 
@@ -79,12 +77,12 @@ public class AdService : FeatureService
 
     private void TrySend(AdType type, AdConfig ad)
     {
-        if (!_eligibility.CanSchedule(ad) || !_intervals.IsElapsed(ad, DateTime.Now)) return;
+        if (!AdEligibility.CanSchedule(ad) || !_intervals.IsElapsed(ad, DateTime.Now)) return;
 
-        var targets = _eligibility.FindTargets(type);
+        var targets = AdEligibility.FindTargets(type);
         if (targets.Count == 0) return;
 
-        foreach (var player in targets.Where(player => _eligibility.CanReach(player, ad)))
+        foreach (var player in targets.Where(player => AdEligibility.CanReach(player, ad)))
         {
             _delivery.Send(player, ad);
         }
@@ -93,7 +91,7 @@ public class AdService : FeatureService
 
     private void SendDeathAds(CCSPlayerController player)
     {
-        foreach (var ad in _config.Ads.Where(ad => ad.onDead && _eligibility.CanReach(player, ad)))
+        foreach (var ad in _config.Ads.Where(ad => ad.onDead && AdEligibility.CanReach(player, ad)))
         {
             if (ad.DisableInterval)
             {
@@ -101,7 +99,7 @@ public class AdService : FeatureService
                 continue;
             }
 
-            if (!_eligibility.CanSchedule(ad) || !_intervals.IsElapsed(ad, DateTime.Now)) continue;
+            if (!AdEligibility.CanSchedule(ad) || !_intervals.IsElapsed(ad, DateTime.Now)) continue;
 
             _delivery.Send(player, ad);
             _intervals.MarkSent(ad, DateTime.Now);
