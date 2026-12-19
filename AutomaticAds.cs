@@ -29,7 +29,6 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     private ScreenTextService _screenText = null!;
     private AdService _adService = null!;
     private WelcomeService _welcomeService = null!;
-    private TimerManager _timerManager = null!;
     private JoinLeaveService _joinLeaveService = null!;
 
     public required BaseConfig Config { get; set; }
@@ -51,8 +50,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         var adDelivery = new AdDelivery(Config, formatter, _playerInfo, display);
 
         _adService = new AdService(Config, new AdEligibility(_mapState), adDelivery, this);
-        _timerManager = new TimerManager(this);
-        _welcomeService = new WelcomeService(Config, formatter, _timerManager, _playerInfo, display);
+        _welcomeService = new WelcomeService(Config, formatter, _playerInfo, display, this);
         _joinLeaveService = new JoinLeaveService(Config, _playerInfo, new JoinLeaveBroadcaster(formatter, _playerInfo), this);
 
         EnableFeatures();
@@ -66,7 +64,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     public override void Unload(bool hotReload)
     {
         _adService.Disable();
-        _timerManager.KillAllTimers();
+        _welcomeService.Disable();
         _joinLeaveService.Disable();
         _centerHtml.Disable();
         _screenText.Disable();
@@ -78,6 +76,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         _centerHtml.Enable();
         _screenText.Enable();
         _adService.Enable();
+        if (Config.EnableWelcomeMessage) _welcomeService.Enable();
         if (Config.EnableJoinLeaveMessages) _joinLeaveService.Enable();
     }
 
@@ -119,7 +118,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
             if (!player.IsValidPlayer()) return;
 
             _joinLeaveService.OnPlayerConnected(player!);
-            _welcomeService.SendWelcomeMessage(player!);
+            _welcomeService.OnPlayerConnected(player!);
         });
         return HookResult.Continue;
     }
@@ -136,7 +135,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         if (!player.IsValidPlayer()) return HookResult.Continue;
 
         _joinLeaveService.OnPlayerDisconnected(player!);
-        _welcomeService.OnPlayerDisconnect(player!);
+        _welcomeService.OnPlayerDisconnected(player!);
         _centerHtml.Stop(player!);
         _screenText.OnPlayerDisconnect(player!);
         _playerInfo.Forget(player!);
