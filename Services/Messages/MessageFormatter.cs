@@ -24,7 +24,7 @@ public class MessageFormatter
 
     public string Format(LocalizedText text, MessageContext context)
     {
-        string message = text.Resolve(context.LanguageCode);
+        string message = text.Resolve(context.LanguageCode, _config.Language.Default);
         if (string.IsNullOrWhiteSpace(message)) return string.Empty;
 
         return Compose(message, FormatPrefix(), _variables.GetVariables(message), context.Player);
