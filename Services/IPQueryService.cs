@@ -2,6 +2,7 @@ using System.Net;
 using MaxMind.Db;
 using MaxMind.GeoIP2;
 
+using AutomaticAds.Models;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
@@ -15,7 +16,6 @@ public class IPQueryService
     public IPQueryService(string moduleDirectory)
     {
         string dbPath = Path.Combine(moduleDirectory, "GeoLite2-Country.mmdb");
-        Logger.LogInfo(LogCategory, $"Looking for GeoLite2-Country.mmdb at: {dbPath}");
 
         if (!File.Exists(dbPath))
         {
@@ -23,12 +23,10 @@ public class IPQueryService
             return;
         }
 
-        Logger.LogInfo(LogCategory, $"Found mmdb file, size: {new FileInfo(dbPath).Length} bytes");
-
         try
         {
             _reader = new DatabaseReader(dbPath, FileAccessMode.Memory);
-            Logger.LogInfo(LogCategory, $"GeoLite2 database loaded successfully");
+            Logger.LogDebug(LogCategory, "GeoLite2 database loaded");
         }
         catch (Exception ex)
         {
@@ -36,46 +34,20 @@ public class IPQueryService
         }
     }
 
-    public string GetCountryCode(string ipAddress)
+    public Country? FindCountry(string ipAddress)
     {
-        if (_reader == null || string.IsNullOrWhiteSpace(ipAddress))
-        {
-            Logger.LogInfo(LogCategory, $"GetCountryCode: reader={_reader != null}, ip='{ipAddress}'");
-            return Constants.ErrorMessages.CountryCodeError;
-        }
+        if (_reader == null || !IPAddress.TryParse(ipAddress, out var ip)) return null;
 
         try
         {
-            if (!IPAddress.TryParse(ipAddress, out var ip))
-            {
-                Logger.LogInfo(LogCategory, $"GetCountryCode: Invalid IP format '{ipAddress}'");
-                return Constants.ErrorMessages.CountryCodeError;
-            }
+            if (!_reader.TryCountry(ip, out var response) || response?.Country.IsoCode == null) return null;
 
-            if (_reader.TryCountry(ip, out var response) && response != null)
-            {
-                var isoCode = response.Country.IsoCode;
-                Logger.LogInfo(LogCategory, $"GetCountryCode: IP={ipAddress}, IsoCode={isoCode}");
-                return isoCode ?? Constants.ErrorMessages.CountryCodeError;
-            }
-
-            Logger.LogInfo(LogCategory, $"GetCountryCode: TryCountry returned false for IP={ipAddress}");
-            return Constants.ErrorMessages.CountryCodeError;
+            return new Country(response.Country.IsoCode, response.Country.Name ?? response.Country.IsoCode);
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            Logger.LogError(LogCategory, $"GetCountryCode exception for IP={ipAddress}: {ex.Message}");
-            return Constants.ErrorMessages.CountryCodeError;
+            Logger.LogError(LogCategory, $"Country lookup failed for {ipAddress}: {exception.Message}");
+            return null;
         }
-    }
-
-    public string GetCountryName(string ipAddress)
-    {
-        string countryCode = GetCountryCode(ipAddress);
-
-        if (countryCode == Constants.ErrorMessages.CountryCodeError)
-            return Constants.ErrorMessages.Unknown;
-
-        return CountryMapping.GetCountryName(countryCode);
     }
 }

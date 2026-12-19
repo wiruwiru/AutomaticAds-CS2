@@ -25,7 +25,7 @@ public class PlayerInfoManager
 
     public PlayerInfo GetInfo(CCSPlayerController player)
     {
-        if (_cache.TryGetValue(player.SteamID, out var cached) && !NeedsCountry(cached)) return cached;
+        if (_cache.TryGetValue(player.SteamID, out var cached)) return cached;
 
         var info = CreateInfo(player);
         _cache[player.SteamID] = info;
@@ -50,11 +50,6 @@ public class PlayerInfoManager
         return _config.UseMultiLang ? LanguageResolver.Resolve(info.CountryCode, _config.DefaultLanguage) : _config.DefaultLanguage;
     }
 
-    private bool NeedsCountry(PlayerInfo info)
-    {
-        return ShouldQueryCountry && (string.IsNullOrEmpty(info.CountryCode) || info.CountryCode == Utils.Constants.ErrorMessages.Unknown);
-    }
-
     private PlayerInfo CreateInfo(CCSPlayerController player)
     {
         var info = new PlayerInfo
@@ -71,9 +66,8 @@ public class PlayerInfoManager
 
     private void FillCountry(PlayerInfo info)
     {
-        string countryCode = _geoIp.GetCountryCode(info.IpAddress);
-        bool isKnown = countryCode != Utils.Constants.ErrorMessages.CountryCodeError;
-        info.CountryCode = isKnown ? countryCode : Utils.Constants.ErrorMessages.Unknown;
-        info.CountryName = isKnown ? CountryMapping.GetCountryName(countryCode) : Utils.Constants.ErrorMessages.Unknown;
+        var country = _geoIp.FindCountry(info.IpAddress);
+        info.CountryCode = country?.Code ?? Utils.Constants.ErrorMessages.Unknown;
+        info.CountryName = country?.Name ?? Utils.Constants.ErrorMessages.Unknown;
     }
 }

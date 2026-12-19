@@ -21,7 +21,6 @@ public static class Constants
 
     public static class ErrorMessages
     {
-        public const string CountryCodeError = "CC Error";
         public const string GenericError = "Error";
         public const string Unknown = "Unknown";
     }

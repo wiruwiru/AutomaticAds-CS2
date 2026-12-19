@@ -6,6 +6,6 @@ public static class LanguageResolver
     {
         if (string.IsNullOrEmpty(countryCode)) return defaultLanguage;
 
-        return CountryMapping.GetCountryLanguage(countryCode);
+        return CountryLanguages.Find(countryCode);
     }
 }
