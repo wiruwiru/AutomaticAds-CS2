@@ -20,14 +20,14 @@ public class MessageFormatter
         _variables = variables;
     }
 
-    public string FormatPrefix() => Compose(_config.ChatPrefix, string.Empty, _variables.GetVariables(), null);
+    public string FormatPrefix() => Compose(_config.ChatPrefix, string.Empty, _variables.GetVariables(_config.ChatPrefix), null);
 
     public string Format(LocalizedText text, MessageContext context)
     {
         string message = text.Resolve(context.LanguageCode);
         if (string.IsNullOrWhiteSpace(message)) return string.Empty;
 
-        return Compose(message, FormatPrefix(), _variables.GetVariables(), context.Player);
+        return Compose(message, FormatPrefix(), _variables.GetVariables(message), context.Player);
     }
 
     // NOTE: A leading space before a color code is what makes CS2 render the first color of a chat line

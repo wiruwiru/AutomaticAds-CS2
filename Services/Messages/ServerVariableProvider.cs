@@ -9,96 +9,61 @@ namespace AutomaticAds.Services.Messages;
 
 public class ServerVariableProvider
 {
-    private const string LogCategory = "Messages";
-    private const double CacheSeconds = 5;
-    private const string UnknownAddress = "Unknown:27015";
     private const string DefaultPort = "27015";
     private const string NoAdmins = "None";
+    private const string DefaultAdminFlag = "@css/generic";
 
     private readonly BaseConfig _config;
-    private Dictionary<string, string> _cachedVariables = new();
-    private DateTime _lastUpdate = DateTime.MinValue;
+    private readonly Dictionary<string, Func<string>> _readers;
 
     public ServerVariableProvider(BaseConfig config)
     {
         _config = config;
+        _readers = new Dictionary<string, Func<string>>
+        {
+            { "{ip}", ReadAddress },
+            { "{port}", ReadPort },
+            { "{hostname}", () => ConVar<string>.Find("hostname")?.ValueAsString ?? Constants.ErrorMessages.Unknown },
+            { "{map}", () => Server.MapName },
+            { "{time}", () => DateTime.Now.ToString("HH:mm") },
+            { "{date}", () => DateTime.Now.ToString("yyyy-MM-dd") },
+            { "{players}", () => Utilities.GetPlayers().Count(player => !player.IsBot && !player.IsHLTV).ToString() },
+            { "{maxplayers}", () => Server.MaxPlayers.ToString() },
+            { "{admincount}", () => FindAdminNames().Count.ToString() },
+            { "{adminnames}", FormatAdminNames }
+        };
     }
 
-    public IReadOnlyDictionary<string, string> GetVariables()
+    public IReadOnlyDictionary<string, string> GetVariables(string text)
     {
-        bool isCacheFresh = (DateTime.Now - _lastUpdate).TotalSeconds <= CacheSeconds && _cachedVariables.Count > 0;
-        if (isCacheFresh) return _cachedVariables;
-
-        try
+        var variables = new Dictionary<string, string>();
+        foreach (var (name, read) in _readers)
         {
-            _cachedVariables = ReadVariables();
-            _lastUpdate = DateTime.Now;
+            if (text.Contains(name)) variables[name] = read();
         }
-        catch (Exception exception)
-        {
-            Logger.LogError(LogCategory, $"Error updating server variables: {exception.Message}");
-            if (_cachedVariables.Count == 0) _cachedVariables = CreateFallbackVariables();
-        }
-
-        return _cachedVariables;
-    }
-
-    private Dictionary<string, string> ReadVariables()
-    {
-        var variables = CreateFallbackVariables();
-        variables["{map}"] = Server.MapName;
-        variables["{players}"] = Utilities.GetPlayers().Count(p => p.IsValid && !p.IsBot && !p.IsHLTV).ToString();
-        variables["{maxplayers}"] = Server.MaxPlayers.ToString();
-        AddAddressVariables(variables);
-        AddAdminVariables(variables);
         return variables;
     }
 
-    private static void AddAddressVariables(Dictionary<string, string> variables)
+    private static string ReadAddress()
     {
-        var ipConVar = ConVar<string>.Find("ip");
-        var portConVar = ConVar<int>.Find("hostport");
-        var hostnameConVar = ConVar<string>.Find("hostname");
-
-        if (ipConVar != null && portConVar != null)
-        {
-            variables["{ip}"] = $"{ipConVar.ValueAsString}:{portConVar.ValueAsString}";
-            variables["{port}"] = portConVar.ValueAsString;
-        }
-
-        if (hostnameConVar != null) variables["{hostname}"] = hostnameConVar.ValueAsString;
+        string ip = ConVar<string>.Find("ip")?.ValueAsString ?? Constants.ErrorMessages.Unknown;
+        return $"{ip}:{ReadPort()}";
     }
 
-    private void AddAdminVariables(Dictionary<string, string> variables)
+    private static string ReadPort() => ConVar<int>.Find("hostport")?.ValueAsString ?? DefaultPort;
+
+    private string FormatAdminNames()
     {
         var adminNames = FindAdminNames();
-        variables["{admincount}"] = adminNames.Count.ToString();
-        variables["{adminnames}"] = adminNames.Count > 0 ? string.Join(", ", adminNames) : NoAdmins;
+        return adminNames.Count > 0 ? string.Join(", ", adminNames) : NoAdmins;
     }
 
     private List<string> FindAdminNames()
     {
-        string adminFlag = _config.AdminFlag ?? "@css/generic";
+        string adminFlag = _config.AdminFlag ?? DefaultAdminFlag;
         return Utilities.GetPlayers()
             .Where(player => player.IsValidPlayer() && AdminManager.PlayerHasPermissions(player, adminFlag))
-            .Select(player => player.PlayerName ?? Constants.ErrorMessages.Unknown)
+            .Select(player => player.PlayerName)
             .ToList();
-    }
-
-    private static Dictionary<string, string> CreateFallbackVariables()
-    {
-        return new Dictionary<string, string>
-        {
-            { "{ip}", UnknownAddress },
-            { "{port}", DefaultPort },
-            { "{hostname}", Constants.ErrorMessages.Unknown },
-            { "{map}", Server.MapName ?? Constants.ErrorMessages.Unknown },
-            { "{time}", DateTime.Now.ToString("HH:mm") },
-            { "{date}", DateTime.Now.ToString("yyyy-MM-dd") },
-            { "{players}", "0" },
-            { "{maxplayers}", "0" },
-            { "{admincount}", "0" },
-            { "{adminnames}", NoAdmins }
-        };
     }
 }
