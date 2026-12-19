@@ -42,7 +42,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
     {
         var formatter = new MessageFormatter(Config, new ServerVariableProvider(Config));
         _playerInfo = new PlayerInfoManager(Config, new IPQueryService(ModuleDirectory));
-        _centerHtml = new CenterHtmlService(Config, this);
+        _centerHtml = new CenterHtmlService(this);
         var display = new MessageDisplay(_centerHtml);
         var adDelivery = new AdDelivery(Config, formatter, _playerInfo, display);
 

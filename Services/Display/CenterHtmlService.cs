@@ -1,7 +1,7 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 
-using AutomaticAds.Configs;
+using AutomaticAds.Models;
 
 namespace AutomaticAds.Services.Display;
 
@@ -10,21 +10,19 @@ public class CenterHtmlService : FeatureService
     private const string FeatureName = "CenterHtml";
     private const double RedrawMilliseconds = 40;
 
-    private readonly BaseConfig _config;
     private readonly Dictionary<int, ActiveCenterHtml> _activeMessages = new();
     private readonly List<int> _expiredSlots = new();
 
-    public CenterHtmlService(BaseConfig config, BasePlugin plugin) : base(FeatureName, plugin)
+    public CenterHtmlService(BasePlugin plugin) : base(FeatureName, plugin)
     {
-        _config = config;
     }
 
-    public void Start(CCSPlayerController player, string html, bool isOnDeath)
+    public void Start(CCSPlayerController player, string html, DisplayRequest request)
     {
         if (!IsEnabled || !player.IsValid) return;
 
         var now = DateTime.Now;
-        _activeMessages[player.Slot] = new ActiveCenterHtml(html, now, isOnDeath) { LastDrawnAt = now };
+        _activeMessages[player.Slot] = new ActiveCenterHtml(html, now.AddSeconds(request.DisplayTime), request.IsOnDeath) { LastDrawnAt = now };
         player.PrintToCenterHtml(html);
     }
 
@@ -74,7 +72,7 @@ public class CenterHtmlService : FeatureService
 
     private void RedrawOrExpire(CCSPlayerController player, ActiveCenterHtml message, DateTime now)
     {
-        if ((now - message.StartedAt).TotalSeconds >= _config.CenterHtml.DisplayTime)
+        if (now >= message.ExpiresAt)
         {
             _expiredSlots.Add(player.Slot);
             return;

@@ -44,7 +44,7 @@ public class AdDelivery
 
     private DisplayRequest CreateRequest(AdConfig ad)
     {
-        return new DisplayRequest(ad.DisplayType, ad.OnDeath);
+        return new DisplayRequest(ad.DisplayType, ad.OnDeath, ad.DisplayTime.GetValueOrDefault());
     }
 
     private void PlaySound(CCSPlayerController player, AdConfig ad)

@@ -13,6 +13,10 @@ public class AdConfig
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public DisplayType DisplayType { get; set; } = DisplayType.Chat;
 
+    [JsonPropertyName("DisplayTime")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public float? DisplayTime { get; set; } = null;
+
     [JsonPropertyName("Interval")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public float? Interval { get; set; } = null;

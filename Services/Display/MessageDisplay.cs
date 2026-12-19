@@ -52,7 +52,7 @@ public class MessageDisplay
                 player.PrintToCenterAlert(message);
                 break;
             case DisplayType.CenterHtml:
-                _centerHtml.Start(player, message, request.IsOnDeath);
+                _centerHtml.Start(player, message, request);
                 break;
             default:
                 player.PrintToChat(message);
