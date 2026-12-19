@@ -1,7 +1,7 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 
-using AutomaticAds.Config;
+using AutomaticAds.Configs;
 using AutomaticAds.Managers;
 using AutomaticAds.Models;
 using AutomaticAds.Utils;
@@ -12,7 +12,7 @@ public class JoinLeaveService
 {
     private const string LogCategory = "JoinLeave";
 
-    private readonly BaseConfigs _config;
+    private readonly BaseConfig _config;
     private readonly MessageFormatter _messageFormatter;
     private readonly PlayerManager _playerManager;
     private readonly IIPQueryService _ipQueryService;
@@ -20,7 +20,7 @@ public class JoinLeaveService
     private readonly HashSet<ulong> _processedLeaves = new();
     private readonly TimerManager _timerManager;
 
-    public JoinLeaveService(BaseConfigs config, MessageFormatter messageFormatter, PlayerManager playerManager, IIPQueryService ipQueryService, TimerManager timerManager)
+    public JoinLeaveService(BaseConfig config, MessageFormatter messageFormatter, PlayerManager playerManager, IIPQueryService ipQueryService, TimerManager timerManager)
     {
         _config = config;
         _messageFormatter = messageFormatter;
@@ -62,7 +62,7 @@ public class JoinLeaveService
         _processedJoins.Add(steamId);
 
         var joinConfig = _config.JoinLeave.FirstOrDefault();
-        if (joinConfig == null || !joinConfig.HasValidJoinMessage())
+        if (joinConfig == null || joinConfig.JoinMessage.IsEmpty)
         {
             _processedJoins.Remove(steamId);
             return;
@@ -114,10 +114,10 @@ public class JoinLeaveService
                                     };
 
                                     string targetLanguage = _messageFormatter.GetLanguageFromCountryCode(targetPlayerInfo.CountryCode);
-                                    string message = joinConfig.GetJoinMessage(targetLanguage);
+                                    string message = joinConfig.JoinMessage.Resolve(targetLanguage);
                                     if (string.IsNullOrWhiteSpace(message))
                                     {
-                                        message = joinConfig.GetJoinMessage("en");
+                                        message = joinConfig.JoinMessage.Resolve("en");
                                     }
 
                                     if (!string.IsNullOrWhiteSpace(message))
@@ -192,7 +192,7 @@ public class JoinLeaveService
         _processedLeaves.Add(steamId);
 
         var leaveConfig = _config.JoinLeave.FirstOrDefault();
-        if (leaveConfig == null || !leaveConfig.HasValidLeaveMessage())
+        if (leaveConfig == null || leaveConfig.LeaveMessage.IsEmpty)
         {
             _processedLeaves.Remove(steamId);
             return;
@@ -229,10 +229,10 @@ public class JoinLeaveService
                             {
                                 var targetPlayerInfo = _playerManager.GetBasicPlayerInfo(targetPlayer);
                                 string targetLanguage = _messageFormatter.GetLanguageFromCountryCode(targetPlayerInfo.CountryCode);
-                                string message = leaveConfig.GetLeaveMessage(targetLanguage);
+                                string message = leaveConfig.LeaveMessage.Resolve(targetLanguage);
                                 if (string.IsNullOrWhiteSpace(message))
                                 {
-                                    message = leaveConfig.GetLeaveMessage("en");
+                                    message = leaveConfig.LeaveMessage.Resolve("en");
                                 }
 
                                 if (!string.IsNullOrWhiteSpace(message))

@@ -3,9 +3,9 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using CounterStrikeSharp.API.Modules.Timers;
 
-using AutomaticAds.Config;
-using AutomaticAds.Config.Models;
+using AutomaticAds.Configs;
 using AutomaticAds.Managers;
+using AutomaticAds.Models;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services;
@@ -104,7 +104,7 @@ public class AdService
 {
     private const string LogCategory = "Ads";
 
-    private readonly BaseConfigs _config;
+    private readonly BaseConfig _config;
     private readonly MessageFormatter _messageFormatter;
     private readonly PlayerManager _playerManager;
     private readonly IIPQueryService _ipQueryService;
@@ -113,7 +113,7 @@ public class AdService
     private string _currentMap = string.Empty;
     private CCSGameRules? _gameRules;
 
-    public AdService(BaseConfigs config, MessageFormatter messageFormatter, TimerManager timerManager,
+    public AdService(BaseConfig config, MessageFormatter messageFormatter, TimerManager timerManager,
                     PlayerManager playerManager, IIPQueryService ipQueryService)
     {
         _config = config;
@@ -228,7 +228,7 @@ public class AdService
         if (ad.DisableInterval)
             return false;
 
-        if (!ad.HasValidMessage())
+        if (ad.Message.IsEmpty)
             return false;
 
         if (!_lastAdTimes.ContainsKey(ad))
@@ -392,7 +392,7 @@ public class AdService
 
     private string GetAdPreview(AdConfig ad)
     {
-        string message = ad.GetMessage();
+        string message = ad.Message.Resolve("en");
 
         if (message.Length > 50)
         {
@@ -406,7 +406,7 @@ public class AdService
     {
         try
         {
-            if (!ad.HasValidMessage())
+            if (ad.Message.IsEmpty)
             {
                 return;
             }

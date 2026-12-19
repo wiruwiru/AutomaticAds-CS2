@@ -4,16 +4,16 @@ using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
 
-using AutomaticAds.Config;
-using AutomaticAds.Config.Models;
+using AutomaticAds.Configs;
 using AutomaticAds.Services;
 using AutomaticAds.Managers;
+using AutomaticAds.Models;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds;
 
 [MinimumApiVersion(381)]
-public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
+public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 {
     private const string LogCategory = "Core";
 
@@ -42,7 +42,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
     private readonly Dictionary<int, DateTime> _lastCenterHtmlUpdateTimes = new();
     private readonly Dictionary<int, bool> _centerHtmlIsOnDead = new();
 
-    public required BaseConfigs Config { get; set; }
+    public required BaseConfig Config { get; set; }
 
     public override void Load(bool hotReload)
     {
@@ -66,7 +66,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfigs>
         Utils.Logger.LogDebug(LogCategory, $"AutomaticAds loaded successfully");
     }
 
-    public void OnConfigParsed(BaseConfigs config)
+    public void OnConfigParsed(BaseConfig config)
     {
         ConfigValidator.ValidateConfig(config);
         Config = config;

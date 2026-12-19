@@ -6,8 +6,7 @@ using CounterStrikeSharp.API.Modules.Admin;
 using System.Text.RegularExpressions;
 
 using AutomaticAds.Models;
-using AutomaticAds.Config;
-using AutomaticAds.Config.Models;
+using AutomaticAds.Configs;
 
 namespace AutomaticAds.Utils;
 
@@ -15,7 +14,7 @@ public class MessageFormatter
 {
     private const string LogCategory = "Messages";
 
-    private readonly BaseConfigs? _config;
+    private readonly BaseConfig? _config;
     private string _currentMap = string.Empty;
     private Dictionary<string, string> _cachedServerVariables = new();
     private DateTime _lastServerVarUpdate = DateTime.MinValue;
@@ -47,7 +46,7 @@ public class MessageFormatter
 
     public void SetCurrentMap(string mapName) => _currentMap = mapName;
 
-    public MessageFormatter(BaseConfigs? config = null)
+    public MessageFormatter(BaseConfig? config = null)
     {
         _config = config;
     }
@@ -80,10 +79,10 @@ public class MessageFormatter
         try
         {
             string languageCode = GetPlayerLanguage(playerInfo);
-            string message = ad.GetMessage(languageCode);
+            string message = ad.Message.Resolve(languageCode);
             if (string.IsNullOrWhiteSpace(message))
             {
-                message = ad.GetMessage("en");
+                message = ad.Message.Resolve("en");
             }
 
             if (string.IsNullOrWhiteSpace(message))
@@ -105,10 +104,10 @@ public class MessageFormatter
         try
         {
             string languageCode = GetLanguageFromCountryCode(countryCode);
-            string message = ad.GetMessage(languageCode);
+            string message = ad.Message.Resolve(languageCode);
             if (string.IsNullOrWhiteSpace(message))
             {
-                message = ad.GetMessage("en");
+                message = ad.Message.Resolve("en");
             }
 
             if (string.IsNullOrWhiteSpace(message))
@@ -131,14 +130,14 @@ public class MessageFormatter
         {
             string languageCode = GetPlayerLanguage(playerInfo);
             string message = isJoinMessage ?
-                joinLeaveConfig.GetJoinMessage(languageCode) :
-                joinLeaveConfig.GetLeaveMessage(languageCode);
+                joinLeaveConfig.JoinMessage.Resolve(languageCode) :
+                joinLeaveConfig.LeaveMessage.Resolve(languageCode);
 
             if (string.IsNullOrWhiteSpace(message))
             {
                 message = isJoinMessage ?
-                    joinLeaveConfig.GetJoinMessage("en") :
-                    joinLeaveConfig.GetLeaveMessage("en");
+                    joinLeaveConfig.JoinMessage.Resolve("en") :
+                    joinLeaveConfig.LeaveMessage.Resolve("en");
             }
 
             if (string.IsNullOrWhiteSpace(message))
@@ -160,11 +159,11 @@ public class MessageFormatter
         try
         {
             string languageCode = GetPlayerLanguage(playerInfo);
-            string message = welcomeConfig.GetWelcomeMessage(languageCode);
+            string message = welcomeConfig.WelcomeMessage.Resolve(languageCode);
 
             if (string.IsNullOrWhiteSpace(message))
             {
-                message = welcomeConfig.GetWelcomeMessage("en");
+                message = welcomeConfig.WelcomeMessage.Resolve("en");
             }
 
             if (string.IsNullOrWhiteSpace(message))
@@ -186,8 +185,8 @@ public class MessageFormatter
         try
         {
             string message = isJoinMessage ?
-                joinLeaveConfig.GetJoinMessage("en") :
-                joinLeaveConfig.GetLeaveMessage("en");
+                joinLeaveConfig.JoinMessage.Resolve("en") :
+                joinLeaveConfig.LeaveMessage.Resolve("en");
 
             if (string.IsNullOrWhiteSpace(message))
             {
@@ -216,7 +215,7 @@ public class MessageFormatter
     {
         try
         {
-            string message = welcomeConfig.GetWelcomeMessage("en");
+            string message = welcomeConfig.WelcomeMessage.Resolve("en");
 
             if (string.IsNullOrWhiteSpace(message))
             {

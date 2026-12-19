@@ -1,35 +1,17 @@
 using System.Text.Json.Serialization;
-using System.Text.Json;
 
-using AutomaticAds.Utils;
+using AutomaticAds.Models;
 
-namespace AutomaticAds.Config.Models;
+namespace AutomaticAds.Configs;
 
 public class AdConfig
 {
-    private const string LogCategory = "Config";
-
-    private JsonElement? _messageElement;
     private float? _interval;
     private float? _positionX;
     private float? _positionY;
 
     [JsonPropertyName("message")]
-    public JsonElement MessageElement
-    {
-        get => _messageElement ?? new JsonElement();
-        set => _messageElement = value;
-    }
-
-    [JsonIgnore]
-    public string Message
-    {
-        get => GetMessage("en");
-        set
-        {
-            _messageElement = JsonSerializer.SerializeToElement(value);
-        }
-    }
+    public LocalizedText Message { get; set; } = LocalizedText.FromText(string.Empty);
 
     [JsonPropertyName("viewFlag")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -136,65 +118,4 @@ public class AdConfig
         return _positionY ?? defaultPositionY;
     }
 
-    public string GetMessage(string languageCode = "en")
-    {
-        if (!_messageElement.HasValue)
-        {
-            return string.Empty;
-        }
-
-        try
-        {
-            var element = _messageElement.Value;
-            if (element.ValueKind == JsonValueKind.Object)
-            {
-
-                if (element.TryGetProperty(languageCode, out var langMessage) && langMessage.ValueKind == JsonValueKind.String)
-                {
-                    var result = langMessage.GetString() ?? string.Empty;
-                    return result;
-                }
-
-                if (element.TryGetProperty("en", out var enMessage) && enMessage.ValueKind == JsonValueKind.String)
-                {
-                    var result = enMessage.GetString() ?? string.Empty;
-                    return result;
-                }
-
-                foreach (var prop in element.EnumerateObject())
-                {
-                    if (prop.Value.ValueKind == JsonValueKind.String)
-                    {
-                        var result = prop.Value.GetString() ?? string.Empty;
-                        return result;
-                    }
-                }
-            }
-            else if (element.ValueKind == JsonValueKind.String)
-            {
-                var result = element.GetString() ?? string.Empty;
-                return result;
-            }
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(LogCategory, $"Error parsing message: {ex.Message}");
-        }
-
-        return string.Empty;
-    }
-
-    public bool IsMultiLanguage()
-    {
-        if (_messageElement.HasValue && _messageElement.Value.ValueKind == JsonValueKind.Object)
-        {
-            return _messageElement.Value.EnumerateObject().Any();
-        }
-        return false;
-    }
-
-    public bool HasValidMessage()
-    {
-        return !string.IsNullOrWhiteSpace(GetMessage());
-    }
 }

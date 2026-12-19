@@ -3,7 +3,7 @@ using CounterStrikeSharp.API.Core;
 using System.Collections.Concurrent;
 
 using AutomaticAds.Models;
-using AutomaticAds.Config;
+using AutomaticAds.Configs;
 using AutomaticAds.Utils;
 using AutomaticAds.Services;
 

@@ -1,11 +1,11 @@
-using AutomaticAds.Config;
+using AutomaticAds.Configs;
 
 namespace AutomaticAds.Utils;
 
 public static class Logger
 {
     private const string PluginName = "AutomaticAds";
-    public static BaseConfigs? Config { get; set; }
+    public static BaseConfig? Config { get; set; }
 
     public static void LogInfo(string category, string message)
     {

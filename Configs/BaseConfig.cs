@@ -1,10 +1,11 @@
-using CounterStrikeSharp.API.Core;
 using System.Text.Json.Serialization;
-using AutomaticAds.Config.Models;
+using CounterStrikeSharp.API.Core;
 
-namespace AutomaticAds.Config;
+using AutomaticAds.Models;
 
-public class BaseConfigs : BasePluginConfig
+namespace AutomaticAds.Configs;
+
+public class BaseConfig : BasePluginConfig
 {
     [JsonPropertyName("ChatPrefix")]
     public string ChatPrefix { get; set; } = "[{GREEN}AutomaticAds{WHITE}]{WHITE}";
@@ -53,7 +54,7 @@ public class BaseConfigs : BasePluginConfig
     {
         new WelcomeConfig
         {
-            WelcomeMessage = "{prefix} {BLUE}Welcome to the server {playername}! {RED}Playing on {map} with {players}/{maxplayers} players.",
+            WelcomeMessage = LocalizedText.FromText("{prefix} {BLUE}Welcome to the server {playername}! {RED}Playing on {map} with {players}/{maxplayers} players."),
             ViewFlag = "all",
             ExcludeFlag = "",
             DisableSound = false
@@ -65,8 +66,8 @@ public class BaseConfigs : BasePluginConfig
     {
         new JoinLeaveConfig
         {
-            JoinMessage = "{BLUE}{playername} ({id64}) joined the server from {country} ({country_code})! {RED}Online: {players}/{maxplayers}.",
-            LeaveMessage = "{BLUE}{playername} ({id64}) left the server!",
+            JoinMessage = LocalizedText.FromText("{BLUE}{playername} ({id64}) joined the server from {country} ({country_code})! {RED}Online: {players}/{maxplayers}."),
+            LeaveMessage = LocalizedText.FromText("{BLUE}{playername} ({id64}) left the server!"),
         }
     };
 
@@ -75,7 +76,7 @@ public class BaseConfigs : BasePluginConfig
     {
         new AdConfig
         {
-            Message = "{prefix} {RED}AutomaticAds is the best plugin!",
+            Message = LocalizedText.FromText("{prefix} {RED}AutomaticAds is the best plugin!"),
             Map = "all",
             Interval = 600,
             DisableSound = false,
@@ -83,7 +84,7 @@ public class BaseConfigs : BasePluginConfig
         },
         new AdConfig
         {
-            Message = "{prefix} {BLUE}Welcome to {hostname}! {RED}The time is {time} of {date}, playing in {map} with {players}/{maxplayers}. Connect {ip}",
+            Message = LocalizedText.FromText("{prefix} {BLUE}Welcome to {hostname}! {RED}The time is {time} of {date}, playing in {map} with {players}/{maxplayers}. Connect {ip}"),
             Map = "all",
             Interval = 800,
             DisableSound = false,
@@ -91,7 +92,7 @@ public class BaseConfigs : BasePluginConfig
         },
         new AdConfig
         {
-            Message = "{prefix} {BLUE}Thank you for supporting the server! {GOLD}Your contribution is greatly appreciated.",
+            Message = LocalizedText.FromText("{prefix} {BLUE}Thank you for supporting the server! {GOLD}Your contribution is greatly appreciated."),
             Map = "all",
             Interval = 1000,
             DisableSound = true,
@@ -100,7 +101,7 @@ public class BaseConfigs : BasePluginConfig
         },
         new AdConfig
         {
-            Message = "{prefix} {GOLD}Congratulations {playername}, you are playing on Mirage.",
+            Message = LocalizedText.FromText("{prefix} {GOLD}Congratulations {playername}, you are playing on Mirage."),
             ExcludeFlag = "@css/vip",
             Map = "de_mirage",
             Interval = 1400,
@@ -111,14 +112,14 @@ public class BaseConfigs : BasePluginConfig
         },
         new AdConfig
         {
-            Message = "<font class='fontSize-m' color='orange'>This server uses</font><br><font class='fontSize-l' style='color:red;'>AutomaticAds</font></font>",
+            Message = LocalizedText.FromText("<font class='fontSize-m' color='orange'>This server uses</font><br><font class='fontSize-l' style='color:red;'>AutomaticAds</font></font>"),
             ViewFlag = "@css/generic",
             DisplayType = DisplayType.CenterHtml,
             onDead = true
         },
         new AdConfig
         {
-            Message = "Thanks for playing {playername}",
+            Message = LocalizedText.FromText("Thanks for playing {playername}"),
             DisplayType = DisplayType.Screen,
             DisableSound = true
         }

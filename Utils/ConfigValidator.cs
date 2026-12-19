@@ -1,11 +1,10 @@
-using AutomaticAds.Utils;
-using AutomaticAds.Config.Models;
+using AutomaticAds.Configs;
 
-namespace AutomaticAds.Config;
+namespace AutomaticAds.Utils;
 
 public static class ConfigValidator
 {
-    public static void ValidateConfig(BaseConfigs config)
+    public static void ValidateConfig(BaseConfig config)
     {
         ValidateGlobalInterval(config);
         ValidateGlobalPositions(config);
@@ -16,7 +15,7 @@ public static class ConfigValidator
         ValidateScreenDisplayTime(config);
     }
 
-    private static void ValidateGlobalInterval(BaseConfigs config)
+    private static void ValidateGlobalInterval(BaseConfig config)
     {
         if (config.GlobalInterval > Constants.MaxInterval)
         {
@@ -29,7 +28,7 @@ public static class ConfigValidator
         }
     }
 
-    private static void ValidateGlobalPositions(BaseConfigs config)
+    private static void ValidateGlobalPositions(BaseConfig config)
     {
         if (config.GlobalPositionX > Constants.MaxPositionX)
         {
@@ -128,7 +127,7 @@ public static class ConfigValidator
         }
     }
 
-    private static void ValidateChatPrefix(BaseConfigs config)
+    private static void ValidateChatPrefix(BaseConfig config)
     {
         if (config.ChatPrefix.Length > Constants.MaxPrefixLength)
         {
@@ -136,7 +135,7 @@ public static class ConfigValidator
         }
     }
 
-    private static void ValidateGlobalPlaySound(BaseConfigs config)
+    private static void ValidateGlobalPlaySound(BaseConfig config)
     {
         if (string.IsNullOrWhiteSpace(config.GlobalPlaySound))
         {
@@ -144,7 +143,7 @@ public static class ConfigValidator
         }
     }
 
-    private static void ValidateCenterHtmlDisplayTime(BaseConfigs config)
+    private static void ValidateCenterHtmlDisplayTime(BaseConfig config)
     {
         if (config.centerHtmlDisplayTime <= 0)
         {
@@ -152,7 +151,7 @@ public static class ConfigValidator
         }
     }
 
-    private static void ValidateScreenDisplayTime(BaseConfigs config)
+    private static void ValidateScreenDisplayTime(BaseConfig config)
     {
         if (config.ScreenDisplayTime <= 0)
         {

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace AutomaticAds.Config;
+namespace AutomaticAds.Models;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum DisplayType

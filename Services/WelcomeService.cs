@@ -1,7 +1,6 @@
 using CounterStrikeSharp.API.Core;
 
-using AutomaticAds.Config;
-using AutomaticAds.Config.Models;
+using AutomaticAds.Configs;
 using AutomaticAds.Managers;
 using AutomaticAds.Utils;
 
@@ -11,13 +10,13 @@ public class WelcomeService
 {
     private const string LogCategory = "Welcome";
 
-    private readonly BaseConfigs _config;
+    private readonly BaseConfig _config;
     private readonly MessageFormatter _messageFormatter;
     private readonly TimerManager _timerManager;
     private readonly PlayerManager _playerManager;
     private readonly HashSet<ulong> _processedPlayers = new();
 
-    public WelcomeService(BaseConfigs config, MessageFormatter messageFormatter, TimerManager timerManager, PlayerManager playerManager)
+    public WelcomeService(BaseConfig config, MessageFormatter messageFormatter, TimerManager timerManager, PlayerManager playerManager)
     {
         _config = config;
         _messageFormatter = messageFormatter;
@@ -39,7 +38,7 @@ public class WelcomeService
         {
             ValidateWelcomeFlags(welcome);
 
-            if (!welcome.HasValidMessage())
+            if (welcome.WelcomeMessage.IsEmpty)
                 continue;
 
             if (player.CanViewMessage(welcome.ViewFlag, welcome.ExcludeFlag))
