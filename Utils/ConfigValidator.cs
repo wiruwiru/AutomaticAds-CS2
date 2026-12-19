@@ -9,6 +9,7 @@ public static class ConfigValidator
     {
         config.Ads.Interval = ClampInterval(config.Ads.Interval);
         config.CenterHtml.DisplayTime = ClampDisplayTime(config.CenterHtml.DisplayTime);
+        config.Panorama.DisplayTime = ClampDisplayTime(config.Panorama.DisplayTime);
         foreach (var ad in config.Ads.List)
         {
             ValidateAd(ad, config);
@@ -23,6 +24,14 @@ public static class ConfigValidator
         ad.Commands = ad.Commands?.Distinct().ToList();
         if (ad.DisplayType == DisplayType.CenterHtml)
             ad.DisplayTime = ClampDisplayTime(ad.DisplayTime ?? config.CenterHtml.DisplayTime);
+        if (ad.DisplayType == DisplayType.Panorama)
+            ValidatePanoramaAd(ad, config.Panorama);
+    }
+
+    private static void ValidatePanoramaAd(AdConfig ad, PanoramaConfig panorama)
+    {
+        ad.DisplayTime = ClampDisplayTime(ad.DisplayTime ?? panorama.DisplayTime);
+        ad.Position ??= panorama.Position;
     }
 
     private static float ClampInterval(float interval) => Math.Clamp(interval, Constants.MinInterval, Constants.MaxInterval);

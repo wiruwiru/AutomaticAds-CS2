@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 
 using AutomaticAds.Models;
+using AutomaticAds.Models.Panorama;
 
 namespace AutomaticAds.Configs;
 
@@ -9,6 +10,10 @@ public class AdConfig
     [JsonPropertyName("Message")]
     public LocalizedText Message { get; set; } = LocalizedText.FromText(string.Empty);
 
+    [JsonPropertyName("Title")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LocalizedText? Title { get; set; } = null;
+
     [JsonPropertyName("DisplayType")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public DisplayType DisplayType { get; set; } = DisplayType.Chat;
@@ -16,6 +21,10 @@ public class AdConfig
     [JsonPropertyName("DisplayTime")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public float? DisplayTime { get; set; } = null;
+
+    [JsonPropertyName("Position")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PanoramaPosition? Position { get; set; } = null;
 
     [JsonPropertyName("Interval")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

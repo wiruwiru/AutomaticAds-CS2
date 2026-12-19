@@ -11,6 +11,7 @@ using AutomaticAds.Services.Ads;
 using AutomaticAds.Services.Display;
 using AutomaticAds.Services.JoinLeave;
 using AutomaticAds.Services.Messages;
+using AutomaticAds.Services.Panorama;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds;
@@ -25,6 +26,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private PlayerInfoManager _playerInfo = null!;
     private CenterHtmlService _centerHtml = null!;
+    private PanoramaService _panorama = null!;
     private AdService _adService = null!;
     private WelcomeService _welcomeService = null!;
     private JoinLeaveService _joinLeaveService = null!;
@@ -43,7 +45,8 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         var formatter = new MessageFormatter(Config, new ServerVariableProvider(Config));
         _playerInfo = new PlayerInfoManager(Config, new IPQueryService(ModuleDirectory));
         _centerHtml = new CenterHtmlService(this);
-        var display = new MessageDisplay(_centerHtml);
+        _panorama = new PanoramaService(Config, this);
+        var display = new MessageDisplay(_centerHtml, _panorama);
         var adDelivery = new AdDelivery(Config, formatter, _playerInfo, display);
 
         _adService = new AdService(Config, adDelivery, this);
@@ -64,12 +67,14 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         _welcomeService.Disable();
         _joinLeaveService.Disable();
         _centerHtml.Disable();
+        _panorama.Disable();
         _playerInfo.ForgetAll();
     }
 
     private void EnableFeatures()
     {
         _centerHtml.Enable();
+        _panorama.Enable();
         _adService.Enable();
         if (Config.Welcome.Enabled) _welcomeService.Enable();
         if (Config.JoinLeave.Enabled) _joinLeaveService.Enable();
@@ -77,7 +82,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
 
     private void RegisterListeners()
     {
-        RegisterListener<Listeners.OnMapStart>(_ => _adService.OnMapStart());
+        RegisterListener<Listeners.OnMapStart>(OnMapStart);
         RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
         RegisterListener<Listeners.OnTick>(_centerHtml.OnTick);
 
@@ -86,6 +91,12 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         RegisterEventHandler<EventPlayerDisconnect>(OnPlayerDisconnect);
         RegisterEventHandler<EventPlayerDeath>(OnPlayerDeathPre, HookMode.Pre);
         RegisterEventHandler<EventPlayerSpawn>(OnPlayerSpawn);
+    }
+
+    private void OnMapStart(string mapName)
+    {
+        _panorama.Reset();
+        _adService.OnMapStart();
     }
 
     private void OnMapEnd()
@@ -119,6 +130,7 @@ public class AutomaticAdsBase : BasePlugin, IPluginConfig<BaseConfig>
         _joinLeaveService.OnPlayerDisconnected(player!);
         _welcomeService.OnPlayerDisconnected(player!);
         _centerHtml.Stop(player!);
+        _panorama.Hide(player!);
         _playerInfo.Forget(player!);
         return HookResult.Continue;
     }

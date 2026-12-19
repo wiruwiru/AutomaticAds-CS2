@@ -30,10 +30,11 @@ public class AdDelivery
     {
         try
         {
-            string message = _formatter.Format(ad.Message, _playerInfo.CreateContext(player));
+            var context = _playerInfo.CreateContext(player);
+            string message = _formatter.Format(ad.Message, context);
             if (string.IsNullOrWhiteSpace(message)) return;
 
-            _display.Show(player, message, CreateRequest(ad));
+            _display.Show(player, message, CreateRequest(ad, context));
             PlaySound(player, ad);
         }
         catch (Exception exception)
@@ -42,9 +43,11 @@ public class AdDelivery
         }
     }
 
-    private DisplayRequest CreateRequest(AdConfig ad)
+    private DisplayRequest CreateRequest(AdConfig ad, MessageContext context)
     {
-        return new DisplayRequest(ad.DisplayType, ad.OnDeath, ad.DisplayTime.GetValueOrDefault());
+        string title = ad.Title == null ? string.Empty : _formatter.Format(ad.Title, context);
+        var position = ad.Position ?? _config.Panorama.Position;
+        return new DisplayRequest(ad.DisplayType, ad.OnDeath, ad.DisplayTime.GetValueOrDefault(), title, position);
     }
 
     private void PlaySound(CCSPlayerController player, AdConfig ad)

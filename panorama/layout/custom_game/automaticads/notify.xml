@@ -1,0 +1,23 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/custom_game/automaticads/notify.vcss_c" />
+	</styles>
+	<Panel class="AutomaticAdsScreen">
+		<Panel id="AutomaticAdsStack" class="AutomaticAdsStack">
+			<Panel id="AutomaticAdsCardA" class="AutomaticAdsCard">
+				<Label class="AutomaticAdsTitle" text="{s:title_a}" />
+				<Label class="AutomaticAdsMessage" text="{s:message_a}" />
+				<Panel class="AutomaticAdsBarTrack">
+					<Panel class="AutomaticAdsBar" />
+				</Panel>
+			</Panel>
+			<Panel id="AutomaticAdsCardB" class="AutomaticAdsCard">
+				<Label class="AutomaticAdsTitle" text="{s:title_b}" />
+				<Label class="AutomaticAdsMessage" text="{s:message_b}" />
+				<Panel class="AutomaticAdsBarTrack">
+					<Panel class="AutomaticAdsBar" />
+				</Panel>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>

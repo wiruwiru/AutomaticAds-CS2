@@ -1,6 +1,8 @@
 using CounterStrikeSharp.API.Core;
 
 using AutomaticAds.Models;
+using AutomaticAds.Models.Panorama;
+using AutomaticAds.Services.Panorama;
 using AutomaticAds.Utils;
 
 namespace AutomaticAds.Services.Display;
@@ -10,10 +12,12 @@ public class MessageDisplay
     private const string LogCategory = "Display";
 
     private readonly CenterHtmlService _centerHtml;
+    private readonly PanoramaService _panorama;
 
-    public MessageDisplay(CenterHtmlService centerHtml)
+    public MessageDisplay(CenterHtmlService centerHtml, PanoramaService panorama)
     {
         _centerHtml = centerHtml;
+        _panorama = panorama;
     }
 
     public void Show(CCSPlayerController player, string message, DisplayRequest request)
@@ -44,6 +48,11 @@ public class MessageDisplay
         }
     }
 
+    private static PanoramaNotification CreateNotification(string message, DisplayRequest request)
+    {
+        return new PanoramaNotification(PlainText.FromChat(request.Title), PlainText.FromChat(message), request.Position, request.DisplayTime);
+    }
+
     private void ShowByType(CCSPlayerController player, string message, DisplayRequest request)
     {
         switch (request.Type)
@@ -53,6 +62,9 @@ public class MessageDisplay
                 break;
             case DisplayType.CenterHtml:
                 _centerHtml.Start(player, message, request);
+                break;
+            case DisplayType.Panorama:
+                _panorama.Show(player, CreateNotification(message, request));
                 break;
             default:
                 player.PrintToChat(message);

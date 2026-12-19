@@ -20,6 +20,9 @@ public class BaseConfig : BasePluginConfig
     [JsonPropertyName("CenterHtml")]
     public CenterHtmlConfig CenterHtml { get; set; } = new();
 
+    [JsonPropertyName("Panorama")]
+    public PanoramaConfig Panorama { get; set; } = new();
+
     [JsonPropertyName("Prefix")]
     public string Prefix { get; set; } = "[{Green}AutomaticAds{White}]{White}";
 
