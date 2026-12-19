@@ -71,7 +71,7 @@ Each ad sets `"DisplayType": "Panorama"` and can add:
 }
 ```
 
-Colors (`{Red}`...) are removed from Panorama text, because the card uses its theme and accent instead. `\n` still makes a new line. A player sees one card at a time. If another `Panorama` ad arrives while a card is open, it waits underneath, slightly smaller and dimmed, and its time does not start yet. When the open card ends it fades out and the waiting one rises into its place. Up to 3 ads can wait; more are dropped.
+Colors (`{Red}`...) are removed from Panorama text, because the card uses its theme and accent instead. `\n` still makes a new line. Each position shows one card at a time, so ads in different positions appear together. If another `Panorama` ad arrives for a position that already has a card open, it waits underneath, slightly smaller and dimmed, and its time does not start yet. When the open card ends it fades out and the waiting one rises into its place. Up to 3 ads can wait per position; more are dropped.
 
 ## Put the layout in your addon
 You need the **Counter-Strike 2 Workshop Tools** (in Steam: CS2 → Properties → DLC).
